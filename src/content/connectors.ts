@@ -111,7 +111,7 @@ export const connectors: Record<string, ConnectorPage> = {
     },
     relatedServiceSlugs: ["seo-specialist", "account-manager"],
     relatedComparisonSlugs: ["supermetrics-vs-arlo"],
-    relatedConnectorSlugs: ["google-ads-mcp", "search-console-mcp", "youtube-mcp", "google-business-profile-mcp"],
+    relatedConnectorSlugs: ["google-ads-mcp", "search-console-mcp", "youtube-mcp", "google-business-profile-mcp", "pagespeed-insights-mcp"],
   },
 
   "google-ads-mcp": {
@@ -288,7 +288,7 @@ export const connectors: Record<string, ConnectorPage> = {
     },
     relatedServiceSlugs: ["seo-specialist"],
     relatedComparisonSlugs: ["supermetrics-vs-arlo"],
-    relatedConnectorSlugs: ["google-analytics-mcp", "google-ads-mcp", "youtube-mcp", "google-business-profile-mcp"],
+    relatedConnectorSlugs: ["google-analytics-mcp", "google-ads-mcp", "youtube-mcp", "google-business-profile-mcp", "pagespeed-insights-mcp"],
   },
 
   "youtube-mcp": {
@@ -467,6 +467,95 @@ export const connectors: Record<string, ConnectorPage> = {
     relatedServiceSlugs: ["account-manager", "agency-owner"],
     relatedComparisonSlugs: ["agencyanalytics-vs-arlo"],
     relatedConnectorSlugs: ["google-analytics-mcp", "search-console-mcp", "youtube-mcp"],
+  },
+
+  "pagespeed-insights-mcp": {
+    slug: "pagespeed-insights-mcp",
+    sourceName: "Google PageSpeed Insights",
+    sourceShortName: "PageSpeed Insights",
+    color: "#4285F4",
+    title: "PageSpeed Insights MCP: Connect Core Web Vitals to Claude",
+    metaTitle: "PageSpeed Insights MCP | Connect Core Web Vitals to Claude — ARLO",
+    metaDescription:
+      "Connect PageSpeed Insights to Claude Desktop through ARLO's MCP server — no OAuth required. Ask Claude for live Lighthouse scores and Core Web Vitals for any client site.",
+    tldr:
+      "ARLO is an MCP server that gives Claude live access to Google's PageSpeed Insights API — the same Lighthouse engine behind Chrome DevTools. Unlike every other ARLO connector, there's no OAuth grant: add a client's website URL and Claude can run a fresh performance check and read back Core Web Vitals (LCP, CLS, INP) and Lighthouse scores on demand — nothing is exported, warehoused, or scheduled.",
+    lastUpdated: "2026-11-30",
+    sections: {
+      why: {
+        heading: "Why connect PageSpeed Insights to Claude instead of running Lighthouse by hand",
+        body:
+          "Checking Core Web Vitals across a dozen client sites means opening PageSpeed Insights or Chrome DevTools once per URL, waiting for each audit, and copying the scores somewhere a client can see them — then doing it all again next month to show progress. An MCP connector removes the manual loop: Claude calls the PageSpeed Insights API directly, so \"run a fresh check on [Client]'s homepage and tell me what's dragging the performance score\" becomes one request instead of a site-by-site DevTools session.",
+      },
+      steps: [
+        {
+          title: "Add the website URL",
+          description:
+            "Add each client's live website URL in ARLO. That's the only setup PageSpeed Insights needs — no account to link.",
+        },
+        {
+          title: "Skip the OAuth grant",
+          description:
+            "Every other ARLO connector needs a Google OAuth grant; this one doesn't. ARLO queries the public PageSpeed Insights API directly with its own key, so there's no login to complete.",
+        },
+        {
+          title: "Paste your MCP URL into Claude Desktop",
+          description:
+            "ARLO generates a personal MCP URL. Add it under Claude Desktop → Settings → Connectors and PageSpeed Insights shows up as a tool Claude can call for any client with a website URL on file.",
+        },
+      ],
+      prompts: [
+        "Run a fresh PageSpeed check on [Client]'s homepage and tell me what's hurting the performance score.",
+        "What's [Client]'s current Largest Contentful Paint and Cumulative Layout Shift on mobile?",
+        "Compare [Client]'s mobile and desktop performance scores.",
+        "Which of our client sites has the worst Lighthouse SEO score right now?",
+        "Check [Client]'s Total Blocking Time and tell me if it's within Google's \"good\" threshold.",
+      ],
+      metrics: [
+        { name: "Performance score (0–100)", description: "Overall Lighthouse performance score" },
+        { name: "Accessibility / Best Practices / SEO scores (0–100)", description: "The other three Lighthouse category scores" },
+        { name: "Largest Contentful Paint (LCP)", description: "Loading speed — a Core Web Vital" },
+        { name: "Interaction to Next Paint (INP)", description: "Responsiveness — a Core Web Vital" },
+        { name: "Cumulative Layout Shift (CLS)", description: "Visual stability — a Core Web Vital" },
+        { name: "First Contentful Paint / Total Blocking Time", description: "Supporting load and interactivity timing" },
+      ],
+      dimensions: [
+        {
+          name: "Device strategy",
+          description: "Mobile or desktop — scores and Core Web Vitals differ between the two, and ARLO defaults to mobile unless desktop is asked for",
+        },
+      ],
+      faqs: [
+        {
+          question: "Is this Google's official PageSpeed Insights MCP server?",
+          answer:
+            "No. ARLO is a third-party MCP connector built on the public PageSpeed Insights API (v5) — the same Lighthouse engine behind Chrome DevTools. It isn't an official Google product.",
+        },
+        {
+          question: "Do I need to grant OAuth access like the other ARLO connectors?",
+          answer:
+            "No — this is the one ARLO connector that doesn't need it. PageSpeed Insights only reads a site's public URL, so there's no account to link; just add the website URL for each client.",
+        },
+        {
+          question: "Is my site's data stored anywhere?",
+          answer:
+            "No. ARLO is pass-through — each request runs a live Lighthouse audit through the PageSpeed Insights API and returns the result to Claude for that one response. Nothing is warehoused or cached long-term.",
+        },
+        {
+          question: "Are the scores instant, or does it actually run a test?",
+          answer:
+            "It actually runs a test. Each request triggers a real Lighthouse audit against the live page, so it typically takes a few seconds longer to answer than a simple analytics query — that's the trade-off for a genuinely fresh score instead of a cached one.",
+        },
+        {
+          question: "Can I check more than one client site?",
+          answer:
+            "Yes. Add a website URL for every client you track, and Claude can check or compare any of them on request — including side-by-side mobile vs. desktop comparisons.",
+        },
+      ],
+    },
+    relatedServiceSlugs: ["seo-specialist", "agency-owner"],
+    relatedComparisonSlugs: ["windsor-ai-vs-arlo"],
+    relatedConnectorSlugs: ["google-analytics-mcp", "search-console-mcp"],
   },
 };
 

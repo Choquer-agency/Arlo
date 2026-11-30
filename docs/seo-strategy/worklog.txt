@@ -6,6 +6,108 @@ Hard rules: build-gate every deploy; stage only files you changed; never 301 sis
 
 =====================================================================================
 
+## 2026-11-30 (Mon) — New connector page: built the 6th connector-matrix page, `/connect/pagespeed-insights-mcp`
+("PageSpeed Insights MCP: Connect Core Web Vitals to Claude"), closing a real content gap the last ~17
+sessions' "connector matrix 5/5, exhausted" claim had missed — `catalog.ts` lists **6** live Arlo data
+sources (GA4, GSC, Google Ads, YouTube, PageSpeed Insights, GBP), not 5, and PageSpeed Insights had zero
+matching `/connect/*` page despite being a fully shipped, `status: "live"` connector
+(`src/lib/connectors/pagespeed.ts`) since before this routine started. Also fully re-verified 11-26/27's
+IndexNow fix (now live-confirmed end-to-end, see below) and closed out the 6-session-old open question on
+MCP OAuth/ChatGPT compatibility with an actual code audit (finding: no bug, see below) instead of
+re-flagging it a 7th time. Rank flat for a 35th straight session (0/22), backlinks flat 2/1, Domain Trust
+flat at 6, AI Result Tracker still unconfigured (`PROJECT_listLlmEngines` 403 again), CI green 72/72
+all-time going into this push.
+
+CONTEXT: session started on a detached HEAD whose local `main`/`origin/main` tracking refs were stale
+(cached at 11-23's commit) while the actual checked-out commit was already 4 commits ahead — the same
+"stale local ref, HEAD is actually current" quirk 11-23's entry first flagged, not lost work. Confirmed via
+`git fetch` + `gh api .../actions/runs` that 11-26's and 11-27's pushes, and both the IndexNow Action and
+SEO Report Email Action runs they triggered, were already live on GitHub (`completed`/`success`, head_sha
+matching); fast-forwarded the local branch to match and moved on. **IndexNow end-to-end verification**: the
+job log for the 2026-11-27 `IndexNow Ping` run (id 46013526116) shows the live round-trip this sandbox
+couldn't reach — `curl -X POST https://askarlo.app/api/indexnow` → `HTTP 200`, body
+`{"status":200,"urlsSubmitted":50}` — so 11-26's fix is now fully confirmed live, not just locally-tested;
+closing that NEXT item for good. **MCP OAuth/ChatGPT-compatibility audit** (open since ~11-05, re-flagged 6
+straight sessions as "needs a human to actually test against ChatGPT"): read every file in the auth path
+end to end — `mcp-oauth.ts`, `oauth/{authorize,register,token}/route.ts`, `mcp-auth.ts`, `convex/oauth.ts` —
+against RFC 7591 (Dynamic Client Registration), RFC 8414 (AS metadata), and RFC 9728 (Protected Resource
+Metadata, the spec both Claude's and ChatGPT's MCP clients use for OAuth discovery). Verified: PKCE S256 is
+mandatory end-to-end (code challenge/verifier checked server-side in `convex/oauth.ts`'s `exchangeCode`,
+never trusted from the client); authorization codes are single-use, 5-minute TTL, and bound to
+`clientId`+`redirectUri`+PKCE challenge; the `WWW-Authenticate: Bearer resource_metadata="https://askarlo.app/.well-known/oauth-protected-resource"`
+header `mcp-auth.ts` sends on 401 is NOT a dead link — `next.config.ts` has explicit rewrites for both
+`/.well-known/oauth-protected-resource` and `/.well-known/oauth-authorization-server` (plus their
+`:path*` suffixed forms) to the real metadata routes, so standards-based discovery actually resolves.
+Found no bug and made no code change here — this was a real risk (auth code, "never break the live
+site") so a speculative "fix" without being able to live-test against an actual ChatGPT connector would
+have been exactly the kind of churn 11-20's and 11-23's entries already warned against. Converts this NEXT
+item from "unknown, needs investigation" to "code-audited clean; the one remaining gap is a live
+functional test with a real ChatGPT account, which is human-gated" — a real finding, not a re-flag.
+`PROJECT_getSummary`/`getPositionHistory` (SE Ranking authenticated fine this session): rank still 100
+(not-ranked floor) today/yesterday, top5/top10/top30 all 0, visibility 0% — 35th straight flat session since
+tracking began 2026-08-01. `DATA_getBacklinksSummary`: still 2 backlinks/1 refdomain (unchanged since
+11-10). `DATA_getDomainAuthority`: still 6. `PROJECT_listLlmEngines`: 403 Access denied again — AI Result
+Tracker unconfigured, 11th straight month.
+- PAGE: `src/content/connectors.ts` / CHANGE: added a 6th connector-page entry,
+  `"pagespeed-insights-mcp"` (slug `/connect/pagespeed-insights-mcp`), following the exact data shape of
+  the existing 5 (TL;DR, 3-step connect, 5 example prompts, 6 metrics + 1 dimension, 5 FAQs, HowTo +
+  FAQPage + BreadcrumbList schema via the shared `[slug]/page.tsx` template — zero template changes
+  needed, fully data-driven). Copy is accurate to `src/lib/connectors/pagespeed.ts`'s actual
+  implementation, not aspirational: leads with the real differentiator (no Google OAuth grant needed,
+  unlike all 5 other connectors — just a website URL) and is explicit that each query runs a real,
+  several-second Lighthouse audit rather than returning a cached number (same "no overclaiming" bar as
+  every prior content session). Added reciprocal internal links: the new page links to
+  `seo-specialist`/`agency-owner` (services) and `windsor-ai-vs-arlo` (previously the only comparison page
+  with zero inbound links from the connector matrix) and to `google-analytics-mcp`/`search-console-mcp`;
+  added it back into those two pages' own `relatedConnectorSlugs` for a two-way link. / PAGE:
+  `public/llms.txt` / CHANGE: added the new connect URL to the AI-crawler link list (now 6 connector links,
+  matching the real 6 live connectors). / TARGET: `pagespeed insights mcp`, `core web vitals mcp` — both
+  returned no SE Ranking volume/difficulty data (too new/niche to be indexed yet, same starting position
+  the other 5 connector terms were in before this routine began); the value case here is completeness
+  (closing a real product/content mismatch) and GEO citation surface, not a proven-volume keyword, and is
+  reported as such rather than inflated. / WHY: with the FOCUS cluster otherwise fully re-confirmed
+  exhausted (`catalog.ts`'s other `coming_soon`/`waitlist` entries unchanged, all past ETA) and the three
+  real levers on the flat-rank problem (GSC submission, off-page Phase 1, AI Result Tracker config) all
+  still human-gated, this was the one genuinely new, low-risk, on-strategy, non-speculative piece of work
+  available this session — a real shipped feature with real documentation gap, built from an already
+  battle-tested template. / VERIFY: `npm install && npm run build` — `✓ Compiled successfully`,
+  `✓ Generating static pages (88/88)` (up from 87/87 — confirms the new static page generated), same 9
+  pre-existing `(app)/*` + `/welcome` prerender failures as every prior session (missing
+  `NEXT_PUBLIC_CONVEX_URL`, Vercel-only), not a regression; `npm run lint` clean (same pre-existing
+  `sitemap/page.tsx` CSS-tag warning). Ran `next dev`, curled `/connect/pagespeed-insights-mcp` → HTTP 200,
+  correct `<title>`, and confirmed via grep that `FAQPage`/`HowTo`/`BreadcrumbList` JSON-LD all render;
+  curled `/sitemap.xml` and confirmed the new URL is present (auto-derived from `connectors.ts`, so
+  IndexNow — which itself now derives from the sitemap per 11-26's fix — will pick it up automatically on
+  next push, no separate wiring needed). `git status` showed only the 3 intended files touched
+  (`connectors.ts`, `llms.txt`, this worklog) plus the build-regenerated `blog/manifest.json`, reverted
+  before staging.
+
+NEXT:
+1. Confirm next session that the IndexNow Action's push-triggered run for *this* session's push also
+   succeeds (now carrying the new connector page) — the end-to-end mechanism is proven live as of 11-27,
+   this just re-confirms it stays healthy.
+2. 35 straight flat sessions: every remaining lever that could plausibly move rank/backlinks/AI-visibility
+   is now human-gated — GSC sitemap submission (open since kickoff, 2026-07-04, ~5 months), off-page Phase
+   1 (0/6 directory/registry listings, open since Week 4 of the original plan), and AI Result Tracker LLM
+   engine config (11th straight month unconfigured). This session's OAuth audit closed the one open
+   code-level question that wasn't already known to be human-gated. There is no remaining hypothesis left
+   to test from inside this sandbox for why rank is flat other than "the site is accurate, built, and
+   indexable, but no search engine has been told to look at it via GSC, and it has 1 referring domain" —
+   worth a human actually acting on #1 and #2 this time rather than this routine re-confirming the same
+   three blockers an 18th time.
+3. FOCUS keyword cluster: connector matrix now genuinely 6/6 (matches the real 6 live data sources);
+   comparison hub 5/5; blog 10 posts. Re-pull `catalog.ts` fresh each session regardless — watch for any
+   `coming_soon`/`waitlist` entry flipping live (Meta/LinkedIn/TikTok Ads all past ETA), which would open a
+   7th connector-page opportunity for real.
+4. Human decisions still open, unchanged: GSC sitemap submission; off-page Phase 1 (0/6); AI Result Tracker
+   LLM engine config (11 months); a real Content-Security-Policy; the `www` redirect 307→301/308; the
+   second case study/testimonial (needs a real customer, not a fabricated one — sxo.md #7); an actual live
+   test of the MCP OAuth flow against a real ChatGPT connector (code-audited clean this session, but only a
+   live test can confirm it end-to-end).
+5. Next session due ~2026-12-03 (Thu) per the established cadence.
+
+=====================================================================================
+
 ## 2026-11-27 (Fri) — Weekly pulse: rank flat 34th straight session (0/22), backlinks flat 2/1, 11-26's IndexNow Action verified live (HTTP 200, 50 URLs submitted), 71/71 CI all-time; no code changes. See reports/outbox/2026-11-27-weekly-pulse.json.
 
 ## 2026-11-26 (Thu) — Indexation fix: `/api/indexnow` existed but was dead code (never called by
