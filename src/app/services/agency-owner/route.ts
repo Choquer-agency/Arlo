@@ -12,7 +12,7 @@ export async function GET() {
   return new Response(html, {
     headers: {
       "content-type": "text/html; charset=utf-8",
-      "Cache-Control": "no-store",
+      "Cache-Control": "public, max-age=0, must-revalidate, s-maxage=3600, stale-while-revalidate=86400",
     },
   });
 }

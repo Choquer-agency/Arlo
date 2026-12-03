@@ -339,6 +339,9 @@ export async function GET(_req: Request, ctx: { params: Promise<{ slug: string }
   const raw = await renderPage(shell, content);
   const html = raw.replace(/__ARLOV__/g, Date.now().toString());
   return new Response(html, {
-    headers: { "content-type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "Cache-Control": "public, max-age=0, must-revalidate, s-maxage=3600, stale-while-revalidate=86400",
+    },
   });
 }

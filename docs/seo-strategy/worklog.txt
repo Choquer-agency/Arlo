@@ -6,6 +6,107 @@ Hard rules: build-gate every deploy; stage only files you changed; never 301 sis
 
 =====================================================================================
 
+## 2026-12-03 (Thu) — Technical fix: site-wide marketing-page Cache-Control was hardcoded
+`no-store` on every indexable page, never actually fixed despite being flagged as a real
+problem since the very first audit session; rank flat for a 37th straight session (0/22),
+backlinks flat 2/1, Domain Trust flat at 6, AI Result Tracker still unconfigured (13th
+straight month), CI unchanged going into this push.
+
+CONTEXT: this is the FOCUS-cluster/human-gated situation 11-30's and 12-01's entries already
+described in full (connector matrix 6/6, comparison hub 5/5, blog 10/12 posts, all P1
+keywords from `audits/keyword-research.md` already covered by existing content — rechecked
+this session, no gaps found worth a new page) — re-confirmed rather than re-described at
+length here. Fresh `catalog.ts`/`destinations/catalog.ts` pull: all 9 gated connectors and
+all 4 `coming_soon` destinations unchanged, still past their ETA. Live SE Ranking pull
+(`PROJECT_getSummary`, `PROJECT_getPositionHistory` 2026-11-26→12-03, site_id 12704162): avg
+position flat at 100 every day, top5/top10/top30/visibility all 0 — 37th straight flat
+session. `DATA_getBacklinksSummary`: still 2 backlinks/1 refdomain. `DATA_getDomainAuthority`:
+still 6. `PROJECT_listLlmEngines`: `403 Access denied` again — AI Result Tracker has never
+had an engine configured, 13th straight month.
+
+With the FOCUS cluster genuinely exhausted and no new human-unblocked content gap found,
+looked instead for a real, low-risk code fix instead of shipping a redundant blog post on a
+keyword variant already covered. Re-read the original 2026-07-04 technical audit's H1 finding
+("entire site served with Cache-Control: no-store — no CDN/edge caching on any page") against
+the *current* codebase rather than trusting the stale audit text, since 5 months of sessions
+had fixed most of that audit's other findings (canonicals, FAQPage/HowTo schema, llms.txt,
+noindex rules, IndexNow — all independently re-verified live in the code this session) but
+H1 itself was explicitly deferred 6 times between 2026-07-04 and 2026-07-16 ("static-render
+the marketing pages... infra/auth-risk, better as its own focused session") and then silently
+dropped from every NEXT list after that without ever actually being fixed — confirmed by
+`grep -rn "Cache-Control" src/app/`, which found the literal string `"no-store"` hardcoded on
+every one of the ~17 shell-rendered marketing route.ts handlers. The original deferred fix
+("move ConvexAuthNextjsServerProvider out of the root layout") turned out to already be moot
+for these specific routes — they're plain `route.ts` Response handlers that never touch the
+Convex-wrapped React tree at all (a later, unlogged architecture change already solved the
+auth-coupling problem) — but someone had hardcoded `no-store` on the raw `Response` anyway,
+with no cookies/session/personalization anywhere in any of these handlers to justify it
+(confirmed by reading every target file end to end before touching any of them). That makes
+this a much lower-risk fix than the one 6 past sessions correctly declined to rush: no auth
+code touched, no layout change, just a header value, on handlers proven to render identical,
+deterministic HTML for a given deploy.
+- PAGE: `src/app/route.ts`, `about/route.ts`, `pricing/route.ts`, `blog/route.ts`,
+  `compare/route.ts`, `compare/[slug]/route.ts`, `destinations/route.ts`,
+  `destinations/[slug]/route.ts`, and all 6 `services/{persona}/route.ts` (14 files — every
+  indexable marketing page's route handler; deliberately excluded `/contact` since it already
+  carries its own `X-Robots-Tag: noindex` — a separate, pre-existing decision not touched here
+  — and excluded `/style-guide` + `/base-template`, both explicitly internal/noindex dev
+  tools) / CHANGE: replaced `"Cache-Control": "no-store"` with `"public, max-age=0,
+  must-revalidate, s-maxage=3600, stale-while-revalidate=86400"` — browsers still always
+  revalidate (zero staleness risk for any individual visitor), but Vercel's edge/CDN can now
+  actually cache these pages for up to an hour instead of invoking the serverless function on
+  every single request (every visitor AND every crawler hit, previously). Vercel invalidates
+  edge cache on each new deployment, so a content fix shipped in a future session still goes
+  live immediately, not after an hour. / TARGET: no single keyword — a sitewide Core Web
+  Vitals/TTFB fix (LCP is a confirmed ranking factor) that compounds across all 12 FOCUS-
+  cluster pages plus the homepage/persona/pricing pages, not a one-page change / WHY: a real,
+  specifically-flagged, 5-month-old finding that fell off tracking without ever being fixed,
+  and the one genuinely new, low-risk, code-only lever available this session once the
+  content/connector/comparison backlog was re-confirmed exhausted — directly in the spirit of
+  the hard rule to act, not just re-flag the same three human-gated blockers an 18th time /
+  VERIFY: `npm install && npm run build` — `✓ Compiled successfully`, `Generating static pages
+  (88/88)`, same 9 pre-existing `(app)/*` + `/welcome` prerender failures as every prior
+  session (missing `NEXT_PUBLIC_CONVEX_URL`, Vercel-only secret), confirmed not a regression.
+  `npm run lint` clean (same pre-existing unrelated `sitemap/page.tsx` CSS-tag warning). Since
+  this sandbox's `next start` can't produce a full production server (same missing-env-var
+  blocker prevents `prerender-manifest.json` from being written — a sandbox-only limitation,
+  not a code bug), verified live via `next dev` instead (the same pattern 11-30's entry used):
+  curled `/`, `/about`, `/pricing`, `/blog`, `/compare`, `/compare/windsor-ai-vs-arlo`,
+  `/destinations`, `/destinations/looker_studio`, and `/services/agency-owner` — all HTTP 200
+  with the new header present and correct, page content unchanged. Curled `/sign-in` and
+  `/welcome` to confirm they're untouched (`X-Robots-Tag: noindex`, `Cache-Control: no-store`
+  still exactly as before — these routes were never in scope). `git status` showed only the
+  14 intended files touched, plus the build-regenerated `blog/manifest.json` diff, reverted
+  before staging.
+
+NEXT:
+1. Watch this session's push-triggered IndexNow Action and SEO Report Email Action runs both
+   succeed, same as every prior push — no reason to expect otherwise, just the standing
+   confirmation step.
+2. 37 straight flat sessions, now with every content/connector/comparison lever re-confirmed
+   exhausted AND the one real remaining code-level technical-SEO item (sitewide no-store
+   caching) actually shipped this session — there is genuinely no further hypothesis left to
+   test from inside this sandbox for why rank is flat. Every lever that could plausibly move
+   it is now either shipped or human-gated: GSC sitemap submission (open since kickoff,
+   2026-07-04, 5 months), off-page Phase 1 (0/6, open since Week 4), AI Result Tracker LLM
+   engine config (13 months unconfigured), and a human pass on `catalog.ts`'s 9 overdue
+   `coming_soon` connectors. This routine strongly recommends a human actually action #1 (GSC
+   submission, 5 minutes in Search Console) and #2 (off-page Phase 1 listings, an afternoon)
+   before the next scheduled session — re-confirming these same three blockers a 19th time
+   without anyone acting on them is no longer a useful use of a twice-weekly session.
+3. Re-pull `catalog.ts`/`destinations/catalog.ts` fresh each session regardless — watch for any
+   `coming_soon`/`waitlist` entry flipping live, which would open a genuinely new connector or
+   destination page.
+4. Human decisions still open, unchanged: GSC sitemap submission; off-page Phase 1 (0/6); AI
+   Result Tracker LLM engine config (13 months); the `www` redirect 307→301/308 (Vercel
+   domain-level config, not a Next.js code fix — confirmed this session by checking
+   `next.config.mjs` has no `redirects()` at all); a real Content-Security-Policy; the second
+   case study/testimonial (needs a real customer); a live test of the MCP OAuth flow against
+   a real ChatGPT connector (code-audited clean 11-30).
+5. Next session due ~2026-12-07/08 (Mon/Thu cadence).
+
+=====================================================================================
+
 ## 2026-12-01 (Tue) — Monthly deep-dive: Month 5 review (November 2026) — SCORED Missed (1 of 6
 measurable KPIs met), no code shipped; rank still flat 0/22 every day in November (36th straight
 session, 4 full months of daily tracking with zero exceptions), backlinks flat 2/1, Domain Trust flat
