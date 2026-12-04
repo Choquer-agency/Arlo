@@ -4,6 +4,8 @@ Read 12-week-strategy.md + README.md + audits/* before picking up NEXT.
 Hard rules: build-gate every deploy; stage only files you changed; never 301 sister domains
 (choquer.agency/choquer.app/futurlabs.dev); keep ARLO a standalone entity (no FuturLabs/Choquer copy).
 
+## 2026-12-04 (Fri) — Weekly SEO pulse: rank/backlinks/Domain Trust/AI Result Tracker all still flat (0/22, 2/1, 6, 403) through today, confirming 12-03's cache-control fix shipped clean (both GitHub Actions green) with no new content gap or data exception since.
+
 =====================================================================================
 
 ## 2026-12-03 (Thu) — Technical fix: site-wide marketing-page Cache-Control was hardcoded
