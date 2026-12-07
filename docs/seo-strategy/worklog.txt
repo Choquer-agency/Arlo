@@ -4,7 +4,82 @@ Read 12-week-strategy.md + README.md + audits/* before picking up NEXT.
 Hard rules: build-gate every deploy; stage only files you changed; never 301 sister domains
 (choquer.agency/choquer.app/futurlabs.dev); keep ARLO a standalone entity (no FuturLabs/Choquer copy).
 
-## 2026-12-04 (Fri) — Weekly SEO pulse: rank/backlinks/Domain Trust/AI Result Tracker all still flat (0/22, 2/1, 6, 403) through today, confirming 12-03's cache-control fix shipped clean (both GitHub Actions green) with no new content gap or data exception since.
+## 2026-12-07 (Mon) — Technical/GEO fix: `public/llms.txt` had a fabricated 6-tier pricing
+line and overclaimed 8 roadmap connectors as "supported at launch," rank/backlinks/Domain
+Trust/AI Result Tracker all still flat (0/22, 2/1, 6, 403), both GitHub Actions still green
+through 12-04's push.
+
+CONTEXT: live SE Ranking pull this session (`PROJECT_getSummary`, `PROJECT_getPositionHistory`
+2026-12-01→12-07, site_id 12704162): avg position flat at 100 every day this week, top5/
+top10/top30/visibility all 0 — continuing the same flat streak already logged across 37+
+consecutive sessions. `DATA_getBacklinksSummary`: still 2 backlinks/1 refdomain.
+`DATA_getDomainAuthority`: still 6. `PROJECT_listLlmEngines`: still `403 Access denied` — AI
+Result Tracker remains unconfigured. `gh api .../actions/runs`: last `SEO Report Email` and
+`IndexNow Ping` runs (12-04, triggered by that day's archive-only push) both `success`.
+
+Before picking a task, re-pulled `src/lib/connectors/catalog.ts` and
+`src/lib/destinations/catalog.ts` fresh: all 9 gated connectors and all 4 `coming_soon`
+destinations remain unchanged and past their ETA (shopify now 8 months overdue, meta_ads/
+linkedin_ads/meta_pages 7 months, tiktok_ads/stripe 6 months, hubspot/mailerlite 5 months,
+mailchimp 4 months) — connector matrix stays 6/6, comparison hub 5/5, blog 10 posts, FOCUS
+cluster still genuinely exhausted. Rather than re-log that a 38th time, ran a fresh
+cross-check of every README P0/P1 item against the *current* codebase (not trusting old
+worklog claims) to find a real, new, sandbox-actionable item: canonicals, `FAQPage` schema,
+testimonials, the `/services/meta-ads-specialist` 404, structured data, the per-seat/
+per-business pricing contradiction, and OG/metadataBase were all independently re-verified
+already fixed in live code. One real gap surfaced: `public/llms.txt` — the one file
+explicitly meant to guide AI crawlers/citation — still carried the fabricated "Free/Solo
+$19/Studio $99/Agency $249/Scale $499/Enterprise" tier ladder from `src/content/shared.ts`'s
+`pricingTiers` array, which is dead code (its only reader, `Pricing.tsx`, is never imported
+by any live route — confirmed by grep). The real, live model per `src/app/pricing/
+_content/pricing.ts` and `src/lib/schema.ts` is $0 flat during early access, no paid tiers —
+fixed on-page and in schema back on 2026-11-09, but `llms.txt` was never touched in that
+sweep and has carried a wrong pricing claim since the original kickoff commit (confirmed via
+`git log -p -- public/llms.txt`), a defect class `audits/geo-ai.md` §3 had already flagged
+once before with an even older figure. Same file's "Supported Platforms (at launch)" section
+also listed all 8 `coming_soon` connectors (Meta Ads, LinkedIn Ads, TikTok Ads, Shopify,
+Stripe, HubSpot, MailerLite, Mailchimp) as if live — the 11-16/11-19 sessions swept this exact
+overclaim off every page shell and blog post but explicitly never touched `llms.txt`. Also
+fixed a dead link: llms.txt's "Pricing" entry pointed to the never-existent `/#pricing`
+anchor (the real `Pricing.tsx` component using that id is the same dead code above, never
+rendered on `/`) instead of the live standalone `/pricing` route.
+- PAGE: `public/llms.txt` / CHANGE: (1) split "Supported Platforms" into a "live today" section
+  (GA4, GSC, Google Ads, YouTube, Google Business Profile, PageSpeed Insights — matches
+  `catalog.ts`'s 6 `status: "live"` entries exactly) and a "roadmap, not yet live" section for
+  the 8 `coming_soon` connectors; (2) replaced the fabricated 6-tier pricing line with the real
+  "$0 during early access... paid plans will be introduced later" claim, matching `/pricing`'s
+  own copy and `schema.ts`'s current `Offer`; (3) fixed the dead `/#pricing` link to the live
+  `/pricing` route. / TARGET: no single keyword — AI-citation accuracy (GEO) across every
+  MCP-integration/comparison query an LLM might answer using this file, directly supporting the
+  FOCUS cluster's GEO angle rather than a new page / WHY: a real, previously-flagged, never-
+  fully-closed trust/accuracy gap in the one file whose explicit job is guiding AI crawlers —
+  same defect class as two already-fixed sweeps (11-09 pricing, 11-16/11-19 overclaim removal)
+  that simply missed this file; lower risk and higher-confidence than writing one of the 2
+  remaining blog-plan topics against an already-exhausted content backlog / VERIFY: `npm
+  install && npm run build` — `✓ Compiled successfully`, `✓ Generating static pages (88/88)`,
+  same 9 pre-existing `(app)/*` + `/welcome` prerender failures as every prior session (missing
+  `NEXT_PUBLIC_CONVEX_URL`, Vercel-only secret), confirmed not a regression; build-regenerated
+  `blog/manifest.json` reverted before staging, `git status` showed only `public/llms.txt`
+  touched. Verified live via `next dev` (same sandbox pattern as prior sessions): curled
+  `/pricing` → `200`; curled `/llms.txt` → new "live today"/"roadmap" split and corrected
+  pricing line both present and correct, rest of the file unchanged.
+
+NEXT:
+1. Watch this session's push-triggered IndexNow Action and SEO Report Email Action runs both
+   succeed, same as every prior push.
+2. FOCUS cluster (connector matrix 6/6, comparison hub 5/5, blog 10 posts) re-confirmed
+   exhausted again this session — keep re-pulling `catalog.ts`/`destinations/catalog.ts` fresh
+   each session regardless, watching for any `coming_soon`/`waitlist` flip.
+3. With `llms.txt` now fixed, do one more full read-through of it next session (and of
+   `public/robots.txt`) purely for drift, the same way `/pricing` and the page shells get
+   periodically re-checked — low cost, catches exactly this class of silently-stale AI-facing
+   file.
+4. Human decisions still open, unchanged: GSC sitemap submission (5 months); off-page Phase 1
+   (0/6); AI Result Tracker LLM engine config (now a 14th straight month at `403`); the `www`
+   redirect 307→301/308 (Vercel domain-level config); a real Content-Security-Policy (needs
+   live testing against GTM/Convex this sandbox can't do); the second case study/testimonial
+   (needs a real customer); a live MCP OAuth test against a real ChatGPT connector.
+5. Next session due ~2026-12-10/11 (Mon/Thu cadence).
 
 =====================================================================================
 

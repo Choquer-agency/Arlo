@@ -6,7 +6,7 @@
 
 ARLO exposes an MCP (Model Context Protocol) server that Claude Desktop treats as a custom connector. Tool calls fan out to each connected platform's API on demand. Because ARLO never stores or warehouses client data, answers are always live and the setup is minutes instead of days. ARLO is positioned as a replacement for manual CSV exports, per-client dashboard building in Windsor or Supermetrics, and the general pain of tab-hopping between GA4, Search Console, Google Ads, Meta Ads Manager, and a half-dozen other platforms.
 
-## Supported Platforms (at launch)
+## Supported Platforms (live today)
 
 - GA4 (Google Analytics Data API)
 - Google Search Console
@@ -14,6 +14,9 @@ ARLO exposes an MCP (Model Context Protocol) server that Claude Desktop treats a
 - YouTube (Data + Analytics)
 - Google Business Profile
 - PageSpeed Insights
+
+## Supported Platforms (roadmap, not yet live)
+
 - Meta Ads (Facebook + Instagram)
 - LinkedIn Ads
 - TikTok Ads
@@ -39,14 +42,14 @@ ARLO exposes an MCP (Model Context Protocol) server that Claude Desktop treats a
 - Data storage model: pass-through — no warehouse, no ETL, no persistent client data
 - OAuth model: workspace-level, one grant per platform unlocks every connected client
 - Audit: every MCP tool call logged with user, tool, client, duration, and success
-- Pricing: Free ($0, 1 client) → Solo ($19/mo, 1 business) → Studio ($99/mo, 10 clients) → Agency ($249/mo, 25 clients) → Scale ($499/mo, 75 clients) → Enterprise (custom)
+- Pricing: $0 during early access — every feature, every client, every destination, no credit card. Paid plans will be introduced later.
 - Setup time: under 5 minutes end-to-end
 - Security: AES-256-GCM token encryption at rest, per-user MCP tokens with rotate + revoke
 
 ## Pages
 
 - [Homepage](https://askarlo.app/)
-- [Pricing](https://askarlo.app/#pricing)
+- [Pricing](https://askarlo.app/pricing)
 - [About](https://askarlo.app/about)
 - [Contact](https://askarlo.app/contact)
 - [Blog](https://askarlo.app/blog)
