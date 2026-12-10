@@ -12,8 +12,20 @@ const columns: { title: string; links: { label: string; href: string }[] }[] = [
     links: [
       { label: "Overview", href: "/arlo" },
       { label: "Destinations", href: "/destinations" },
+      { label: "Compare ARLO", href: "/compare" },
       { label: "Pricing", href: "/welcome" },
       { label: "Start free", href: "/welcome" },
+    ],
+  },
+  {
+    title: "Connect to Claude",
+    links: [
+      { label: "Google Analytics (GA4)", href: "/connect/google-analytics-mcp" },
+      { label: "Google Ads", href: "/connect/google-ads-mcp" },
+      { label: "Search Console", href: "/connect/search-console-mcp" },
+      { label: "YouTube", href: "/connect/youtube-mcp" },
+      { label: "Business Profile", href: "/connect/google-business-profile-mcp" },
+      { label: "PageSpeed Insights", href: "/connect/pagespeed-insights-mcp" },
     ],
   },
   {

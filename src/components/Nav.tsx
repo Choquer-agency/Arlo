@@ -17,6 +17,7 @@ const tier1Services = getTier1Services();
 const links: { label: string; href: string; hasDropdown?: boolean }[] = [
   { label: 'Services', href: '#', hasDropdown: true },
   { label: 'Destinations', href: '/destinations' },
+  { label: 'Compare', href: '/compare' },
   { label: 'About', href: '/about' },
   { label: 'Blog', href: '/blog' },
   { label: 'Contact', href: '/contact' },
