@@ -4,6 +4,8 @@ Read 12-week-strategy.md + README.md + audits/* before picking up NEXT.
 Hard rules: build-gate every deploy; stage only files you changed; never 301 sister domains
 (choquer.agency/choquer.app/futurlabs.dev); keep ARLO a standalone entity (no FuturLabs/Choquer copy).
 
+## 2026-12-11 (Fri) — Weekly SEO pulse: rank/traffic/AI visibility all still flat (0/22, DA 6, AI Result Tracker 403) through today; backlinks ticked up to 3/2 refdomains (noise, the 8pw.ru pickup) and both GitHub Actions stayed green, confirming 12-10's nav/footer internal-linking fix shipped clean with no new data exception since.
+
 ## 2026-12-10 (Thu) — Internal-linking fix: the entire FOCUS keyword cluster (5 `/compare/*`
 pages + 6 `/connect/*` pages) had ZERO links from sitewide navigation or footer — the one real,
 previously-unflagged gap found after re-confirming connector matrix 6/6, comparison hub 5/5,
