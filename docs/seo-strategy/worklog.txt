@@ -4,6 +4,88 @@ Read 12-week-strategy.md + README.md + audits/* before picking up NEXT.
 Hard rules: build-gate every deploy; stage only files you changed; never 301 sister domains
 (choquer.agency/choquer.app/futurlabs.dev); keep ARLO a standalone entity (no FuturLabs/Choquer copy).
 
+## 2026-12-14 (Mon) — Schema/on-page fix: the /compare hub's own CollectionPage ItemList was
+missing `funnel-vs-arlo` (a stale hardcoded array that never got the 5th entry when that page
+shipped), and every one of the 6 `/connect/[slug]` pages had a breadcrumb — in BOTH the visible
+nav and the JSON-LD BreadcrumbList — pointing to `/services`, a hub page that doesn't exist (404,
+confirmed `src/app/services/page.tsx` was never created/was removed; only `/services/[slug]`
+persona pages exist). SE Ranking MCP connector was down this session (`PROJECT_getSummary` etc.
+all refused, server needed re-auth) — no fresh rank/backlink/DA pull; that re-check (including
+whether the 8pw.ru backlink persisted) carries to next session.
+
+CONTEXT: with SE Ranking unavailable, re-verified the two static human-gated backlogs straight
+from source instead of trusting old worklog claims: `src/lib/connectors/catalog.ts` (still 6
+`live` / rest `coming_soon` past-ETA or `waitlist`, unchanged) and `src/lib/destinations/
+catalog.ts` (same pattern, unchanged) — FOCUS cluster (connector matrix 6/6, comparison hub 5/5,
+blog 10 posts) re-confirmed exhausted yet again, no new slot opened. Rather than log that a
+39th+ time, did a live crawl of every marketing route instead (`npm install && npm run build`
+clean, then `next dev` + curl every `/`, `/services/*`, `/compare/*`, `/connect/*`,
+`/destinations/*`, `/blog/*` path): all 200 except `/services` (expected 404 — intermediate hub
+confirmed absent) and `/services/ppc-specialist` (expected 404 — real slug is
+`google-ads-specialist`, not a bug, just my own wrong guess). That crawl is what surfaced the
+`/services` 404 actually being *linked to* from the connector pages' breadcrumb, not just an
+absent route — a real, previously-unflagged defect. Parsed the rendered JSON-LD on `/compare`
+with a small Node script to confirm the ItemList bug (4 of 5 URLs; the on-page card grid showed
+all 5, confirming the hub's dynamic `cards` loop vs. the hub's separate hardcoded JSON-LD array
+had drifted out of sync).
+- PAGE: `src/app/compare/_shell.html` / CHANGE: added the missing 5th `ListItem` (position 5,
+  `https://askarlo.app/compare/funnel-vs-arlo`) to the `CollectionPage.mainEntity` `ItemList` in
+  the hub's JSON-LD — now matches the 5 cards actually rendered on the page. / TARGET: `/compare`
+  hub schema completeness (all 5 FOCUS-cluster comparison pages now correctly represented to
+  crawlers/LLMs reading structured data, not just the visible grid) / WHY: a `CollectionPage`
+  claiming to list comparisons while its own structured `ItemList` silently drops one is exactly
+  the kind of AI-citation/crawler-trust defect the GEO audit flags — low effort, directly on the
+  highest-priority hub page / VERIFY: see below.
+- PAGE: `src/app/connect/[slug]/page.tsx` / CHANGE: removed the dead `/services` breadcrumb crumb
+  from both the JSON-LD `BreadcrumbList` (was 3-item Home→Services→{source}, now 2-item
+  Home→{source}) and the matching visible `<nav>` breadcrumb — this file is the single shared
+  template for all 6 live connector pages, so one edit fixes all 6. Did not invent a replacement
+  target (e.g. a new `/connect` hub) rather than risk a bigger, untested change this session;
+  `/connect` still has no index route, same gap 12-10's entry already named and intentionally
+  worked around via footer links — left as a candidate for a dedicated, carefully-tested future
+  session rather than rushed in alongside this fix. / TARGET: all 6 connector pages — no longer
+  emit a BreadcrumbList item pointing at a 404, and no longer show a dead link in the on-page
+  breadcrumb / WHY: a breadcrumb (visible AND schema) resolving to a 404 on the site's 6 most
+  strategically important pages is a real crawl/trust defect that was silently shipped since
+  each connector page's creation — worse than no breadcrumb at all / VERIFY (both changes,
+  shared): `npm install && npm run build` — `✓ Compiled successfully`, `Generating static pages
+  (88/88)`, same 9 pre-existing `(app)/*` + `/welcome` Convex-secret prerender failures as every
+  prior session (not a regression — diffed against this session's own first build run before any
+  edits). Build-regenerated `blog/manifest.json` reverted before staging; `git status` showed
+  only the 2 intended files touched. Verified live via `next dev`: curled `/compare` and parsed
+  its JSON-LD with Node — `ItemList` now returns all 5 URLs including `funnel-vs-arlo`. Curled
+  all 6 `/connect/[slug]` pages — all still `200`, zero remaining `href="/services"` or
+  `"name":"Services"` matches in the rendered HTML/JSON-LD on any of them; confirmed the visible
+  breadcrumb now renders `Home / {Source Name}` cleanly (e.g. `Home / Google Analytics 4 (GA4)`)
+  with no layout gap from the removed crumb.
+
+NEXT:
+1. Watch this session's push-triggered IndexNow Action and SEO Report Email Action runs both
+   succeed, same as every prior push.
+2. **Re-authenticate the SE Ranking MCP connector** (human action — this session's connection was
+   refused outright, not just rate-limited) so the next session can resume the live rank/
+   backlink/DA/AI-engine pulls; until then, re-check specifically whether the 8pw.ru backlink
+   (first_seen 2026-12-08) is still present or whether refdomain count moved again.
+3. FOCUS cluster (connector matrix 6/6, comparison hub 5/5, blog 10 posts) re-confirmed exhausted
+   again this session — keep re-pulling `catalog.ts`/`destinations/catalog.ts` fresh each session
+   regardless, watching for any `coming_soon`/`waitlist` flip.
+4. Give 12-10's nav/footer internal-linking fix a bit more time to show in GSC/SE Ranking crawl
+   stats once SE Ranking access is restored — still too early and now also blocked on #2.
+5. Real candidate for a dedicated future session (not rushed into this one): build a proper
+   `/connect` index/hub page mirroring `/compare`'s structure (static shell + `route.ts` +
+   `ItemList`/`CollectionPage` schema), then point the connector-page breadcrumb at it instead of
+   the current 2-level Home→{source}. Closes the last structural asymmetry between the two FOCUS
+   content types and gives connector pages a real breadcrumb parent instead of none.
+6. Human decisions still open, unchanged: GSC sitemap submission (5 months); off-page Phase 1
+   (0/6); AI Result Tracker LLM engine config (now a 15th straight month at `403`); the `www`
+   redirect 307→301/308 (Vercel domain-level config); a real Content-Security-Policy (needs live
+   testing against GTM/Convex this sandbox can't do); the second case study/testimonial (needs a
+   real customer); a live MCP OAuth test against a real ChatGPT connector; SE Ranking
+   re-authentication (#2 above).
+7. Next session due ~2026-12-17/18 (Mon/Thu cadence).
+
+=====================================================================================
+
 ## 2026-12-11 (Fri) — Weekly SEO pulse: rank/traffic/AI visibility all still flat (0/22, DA 6, AI Result Tracker 403) through today; backlinks ticked up to 3/2 refdomains (noise, the 8pw.ru pickup) and both GitHub Actions stayed green, confirming 12-10's nav/footer internal-linking fix shipped clean with no new data exception since.
 
 ## 2026-12-10 (Thu) — Internal-linking fix: the entire FOCUS keyword cluster (5 `/compare/*`
