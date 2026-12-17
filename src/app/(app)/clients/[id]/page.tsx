@@ -12,7 +12,7 @@ import { Plus, MessageSquare, Pause, Play, Trash2, PlayCircle, ChevronDown, Chev
 import { findDestination, SYNC_MODE_LABELS } from "@/lib/destinations/catalog";
 import { DestinationWizard } from "@/components/destinations/DestinationWizard";
 import { AccountPicker } from "@/components/app/dashboard/AccountPicker";
-import { DEFAULT_ENABLED_KEYS } from "@/lib/googleSources";
+import { DEFAULT_ENABLED_KEYS, combinedGoogleConnection } from "@/lib/googleSources";
 
 type TabKey = "overview" | "destinations";
 
@@ -159,10 +159,8 @@ function ClientOverview({
   workspaceId: Id<"workspaces">;
   client: Doc<"clients"> | undefined | null;
 }) {
-  const connection = useQuery(api.platformConnections.getByProvider, {
-    workspaceId,
-    provider: "google",
-  });
+  const connections = useQuery(api.platformConnections.listForWorkspace, { workspaceId });
+  const connection = combinedGoogleConnection(connections);
   const setEnabledSources = useMutation(api.clients.setEnabledSources);
   const [openPicker, setOpenPicker] = useState<string | null>(null);
 
@@ -193,7 +191,7 @@ function ClientOverview({
       </p>
 
       {/* Workspace-level Google connection status */}
-      {connection === undefined ? null : googleConnected ? (
+      {connections === undefined ? null : googleConnected ? (
         <div className="flex items-center justify-between gap-3 rounded-lg bg-mint/40 border border-brand/20 px-4 py-3 mb-6">
           <p className="font-mono text-xs text-brand flex items-center gap-2 min-w-0">
             <span className="w-1.5 h-1.5 rounded-full bg-brand inline-block shrink-0" />
@@ -203,7 +201,7 @@ function ClientOverview({
             href={googleStartHref(workspaceId)}
             className="font-mono text-[11px] uppercase tracking-wider text-dark opacity-50 hover:opacity-100 shrink-0"
           >
-            Reconnect
+            Add Google account
           </a>
         </div>
       ) : (

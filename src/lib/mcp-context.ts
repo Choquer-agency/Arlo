@@ -98,16 +98,21 @@ async function refreshProviderToken(
 export async function getWorkspaceAccessToken(
   provider: OAuthProvider,
   workspaceId: Id<"workspaces">,
-  accountId?: string
+  accountId?: string,
+  resource?: { id: string; kind: string }
 ): Promise<string> {
   const conn = await fetchQuery(api.platformConnections.getByProviderForService, {
     _serviceSecret: getServiceSecret(),
     workspaceId,
     provider,
+    accountId,
+    resource,
   });
   if (!conn) {
     throw new Error(
-      `No ${provider} connection for this workspace. Connect it on the Connections page.`
+      resource
+        ? `No connected ${provider} account has access to ${resource.id}. Refresh accounts or add the Google account that has access on the Connections page.`
+        : `No ${provider} connection for this workspace. Connect it on the Connections page.`
     );
   }
   if (accountId && conn.accountId && conn.accountId !== accountId) {
@@ -130,14 +135,15 @@ export async function buildConnectorContext(
       _serviceSecret: getServiceSecret(),
       workspaceId,
       provider,
+      accountId,
     });
     if (!conn) return null;
     if (accountId && conn.accountId && conn.accountId !== accountId) return null;
     return conn;
   };
 
-  const getAccessToken = (provider: OAuthProvider, accountId?: string): Promise<string> =>
-    getWorkspaceAccessToken(provider, workspaceId, accountId);
+  const getAccessToken: ConnectorContext["getAccessToken"] = (provider, accountId, resource) =>
+    getWorkspaceAccessToken(provider, workspaceId, accountId, resource);
 
   return { workspaceId, client, getAccessToken, getConnection };
 }

@@ -115,7 +115,7 @@ export interface ConnectorContext {
   workspaceId: Id<"workspaces">;
   client: Doc<"clients">;
   /** Provider-scoped lazy access token. Handles refresh automatically. */
-  getAccessToken: (provider: OAuthProvider, accountId?: string) => Promise<string>;
+  getAccessToken: (provider: OAuthProvider, accountId?: string, resource?: { id: string; kind: string }) => Promise<string>;
   /** Fetch the underlying PlatformConnection record (for Shopify store domain, Stripe account id, etc). */
   getConnection: (
     provider: OAuthProvider,

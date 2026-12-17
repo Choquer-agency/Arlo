@@ -106,7 +106,8 @@ export default defineSchema({
   })
     .index("by_workspace", ["workspaceId"])
     .index("by_workspace_provider", ["workspaceId", "provider"])
-    .index("by_workspace_status", ["workspaceId", "status"]),
+    .index("by_workspace_status", ["workspaceId", "status"])
+    .index("by_workspaceId_and_provider_and_accountId", ["workspaceId", "provider", "accountId"]),
 
   mcpTokens: defineTable({
     workspaceId: v.id("workspaces"),

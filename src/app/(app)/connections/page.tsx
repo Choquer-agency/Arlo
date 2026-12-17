@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { ChevronDown, Plus, Check, X } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Doc, Id } from "../../../../convex/_generated/dataModel";
@@ -13,6 +13,7 @@ import {
   sourceState,
   type Account,
   type GoogleSourceDef,
+  combinedGoogleConnection,
 } from "@/lib/googleSources";
 import { useActiveWorkspace } from "@/components/providers/ActingWorkspaceProvider";
 import { googleStartHref } from "@/lib/oauth";
@@ -28,9 +29,27 @@ export default function ConnectionsPage() {
     ws ? { workspaceId: ws._id } : "skip"
   );
 
-  const googleConn = connections?.find((c) => c.provider === "google");
+  const googleConn = combinedGoogleConnection(connections);
   const googleConnected = googleConn?.status === "active";
   const availableAccounts: Account[] = googleConn?.availableAccounts ?? [];
+
+  const googleConnections = connections?.filter((c) => c.provider === "google") ?? [];
+  const disconnect = useMutation(api.platformConnections.disconnect);
+  const [removing, setRemoving] = useState<string | null>(null);
+  const [connectionError, setConnectionError] = useState<string | null>(null);
+
+  async function removeGoogleAccount(connectionId: Id<"platformConnections">) {
+    if (!ws) return;
+    setRemoving(connectionId);
+    setConnectionError(null);
+    try {
+      await disconnect({ workspaceId: ws._id, connectionId });
+    } catch {
+      setConnectionError("Could not remove this Google account. Please try again.");
+    } finally {
+      setRemoving(null);
+    }
+  }
 
   // Single-open accordion; default to the first source.
   const [openSource, setOpenSource] = useState<string>(GOOGLE_SOURCES[0].key);
@@ -42,8 +61,8 @@ export default function ConnectionsPage() {
       </p>
       <h1 className="font-sans text-fluid-h2 text-dark mb-2">Sources &amp; who&apos;s using them</h1>
       <p className="text-dark/60 text-fluid-main max-w-2xl mb-8">
-        One Google login unlocks every source. Open a source to see which business is
-        mapped to which account.
+        Connect all the Google accounts your clients share access with. Open a source
+        to map each business to its property or account.
       </p>
 
       {/* Google account card */}
@@ -71,34 +90,35 @@ export default function ConnectionsPage() {
             </p>
           )}
         </div>
-        {googleConnected ? (
-          <div className="flex items-center gap-3 shrink-0">
-            <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-emerald-700 bg-emerald-50 pl-1.5 pr-3 py-1.5 rounded-full">
-              <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500">
-                <Check size={11} strokeWidth={3} className="text-white" />
-              </span>
-              Connected as {googleConn?.accountEmail}
-            </span>
-            <a
-              href={googleStartHref(ws?._id)}
-              className="font-mono text-[11px] uppercase tracking-wider text-dark/50 hover:text-dark"
-            >
-              Reconnect
-            </a>
-          </div>
-        ) : (
-          <div className="flex items-center gap-3 shrink-0">
-            <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-red-600 bg-red-50 pl-1.5 pr-3 py-1.5 rounded-full">
-              <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-red-500">
-                <X size={11} strokeWidth={3} className="text-white" />
-              </span>
-              Not connected
-            </span>
-            <a href={googleStartHref(ws?._id)} className="btn-secondary px-6 py-3">
-              Connect Google
-            </a>
+        <a href={googleStartHref(ws?._id)} className="btn-secondary px-6 py-3">
+          {googleConnections.length ? "Add Google account" : "Connect Google"}
+        </a>
+        {googleConnections.length > 0 && (
+          <div className="w-full border-t border-dark-faded pt-4 space-y-3">
+            {googleConnections.map((connection) => (
+              <div key={connection._id} className="flex items-center justify-between gap-3 flex-wrap">
+                <div className="min-w-0">
+                  <p className="text-sm text-dark break-all">{connection.accountEmail ?? "Google account"}</p>
+                  <p className={`text-xs ${connection.status === "active" ? "text-emerald-700" : "text-red-600"}`}>
+                    {connection.status === "active" ? "Connected" : "Needs reconnection"}
+                  </p>
+                </div>
+                <div className="flex items-center gap-4">
+                  <a href={googleStartHref(ws?._id)} className="text-xs text-dark/60 hover:text-dark">Reconnect</a>
+                  <button
+                    onClick={() => removeGoogleAccount(connection._id)}
+                    disabled={removing !== null}
+                    className="text-xs text-red-600 hover:text-red-800 disabled:opacity-50"
+                  >
+                    {removing === connection._id ? "Removing..." : "Remove"}
+                  </button>
+                </div>
+              </div>
+            ))}
+            <p className="text-xs text-dark/50">Removing an account stops access to sources that only account can reach.</p>
           </div>
         )}
+        {connectionError && <p role="alert" className="w-full text-sm text-red-600">{connectionError}</p>}
       </div>
 
       {/* Source-grouped accordion */}

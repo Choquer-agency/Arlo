@@ -59,7 +59,7 @@ export const ga4Connector: MarketingConnector = {
     const propertyId = ctx.client.ga4PropertyId!;
     const property = propertyId.startsWith("properties/") ? propertyId : `properties/${propertyId}`;
 
-    const accessToken = await ctx.getAccessToken("google");
+    const accessToken = await ctx.getAccessToken("google", undefined, { id: ctx.client.ga4PropertyId!, kind: "ga4_property" });
     const oauth2 = new google.auth.OAuth2();
     oauth2.setCredentials({ access_token: accessToken });
     const client = google.analyticsdata({ version: "v1beta", auth: oauth2 });

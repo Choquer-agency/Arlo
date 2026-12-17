@@ -42,35 +42,33 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Not authorized for this workspace" }, { status: 403 });
   }
 
-  const conn = await fetchQuery(api.platformConnections.getByProviderForService, {
+  const connections = await fetchQuery(api.platformConnections.listByProviderForService, {
     _serviceSecret: getServiceSecret(),
     workspaceId,
     provider: "google",
   });
-  if (!conn) {
-    return NextResponse.json(
-      { error: "No Google connection for this workspace" },
-      { status: 400 }
-    );
+  if (!connections.length) {
+    return NextResponse.json({ error: "No Google connection for this workspace" }, { status: 400 });
   }
 
-  let accessToken: string;
-  try {
-    accessToken = await getWorkspaceAccessToken("google", workspaceId);
-  } catch (e) {
-    return NextResponse.json(
-      { error: "Could not refresh Google token", detail: (e as Error).message },
-      { status: 502 }
-    );
+  let accountCount = 0;
+  let failures = 0;
+  for (const connection of connections) {
+    try {
+      const accessToken = await getWorkspaceAccessToken("google", workspaceId, connection.accountId);
+      const accounts = await probeGoogleAccounts(accessToken);
+      await fetchMutation(api.platformConnections.updateAvailableAccounts, {
+        _serviceSecret: getServiceSecret(),
+        connectionId: connection._id,
+        availableAccounts: accounts,
+      });
+      accountCount += accounts.length;
+    } catch {
+      failures++;
+    }
   }
-
-  const accounts = await probeGoogleAccounts(accessToken);
-
-  await fetchMutation(api.platformConnections.updateAvailableAccounts, {
-    _serviceSecret: getServiceSecret(),
-    connectionId: conn._id,
-    availableAccounts: accounts,
-  });
-
-  return NextResponse.json({ ok: true, accounts: accounts.length });
+  if (failures) {
+    return NextResponse.json({ error: `Could not refresh ${failures} Google account(s). Reconnect those accounts and try again.`, accounts: accountCount }, { status: 502 });
+  }
+  return NextResponse.json({ ok: true, accounts: accountCount });
 }

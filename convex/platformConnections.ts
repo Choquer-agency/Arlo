@@ -99,15 +99,31 @@ export const getByProviderForService = query({
     _serviceSecret: v.string(),
     workspaceId: v.id("workspaces"),
     provider: v.string(),
+    accountId: v.optional(v.string()),
+    resource: v.optional(v.object({ id: v.string(), kind: v.string() })),
   },
-  handler: async (ctx, { _serviceSecret, workspaceId, provider }) => {
+  handler: async (ctx, { _serviceSecret, workspaceId, provider, accountId, resource }) => {
     requireServiceSecret(_serviceSecret);
-    return ctx.db
+    const connections = await ctx.db
       .query("platformConnections")
       .withIndex("by_workspace_provider", (q) =>
         q.eq("workspaceId", workspaceId).eq("provider", provider)
       )
-      .first();
+      .take(100);
+    const candidates = connections.filter((c) => !accountId || c.accountId === accountId);
+    if (provider === "google" && resource) {
+      const normalize = (id: string) => resource.kind === "ga4_property"
+        ? id.replace(/^properties\//, "")
+        : resource.kind === "ads_customer" ? id.replace(/-/g, "") : id;
+      const matches = candidates.filter((c) => c.availableAccounts?.some(
+        (a) => a.kind === resource.kind && normalize(a.id) === normalize(resource.id)
+      ));
+      if (matches.length) return matches.find((c) => c.status === "active") ?? matches[0];
+      // Preserve manually assigned resources for existing single-account workspaces.
+      if (candidates.length === 1) return candidates[0];
+      return null;
+    }
+    return candidates.find((c) => c.status === "active") ?? candidates[0] ?? null;
   },
 });
 
@@ -126,12 +142,19 @@ export const upsert = mutation({
   },
   handler: async (ctx, { _serviceSecret, ...args }) => {
     requireServiceSecret(_serviceSecret);
-    const existing = await ctx.db
-      .query("platformConnections")
-      .withIndex("by_workspace_provider", (q) =>
-        q.eq("workspaceId", args.workspaceId).eq("provider", args.provider)
-      )
-      .first();
+    if (args.provider === "google" && !args.accountId) {
+      throw new Error("Google account ID is required");
+    }
+    // Google connections belong to a specific Google identity, not just a provider.
+    const existing = args.provider === "google"
+      ? await ctx.db.query("platformConnections")
+          .withIndex("by_workspaceId_and_provider_and_accountId", (q) =>
+            q.eq("workspaceId", args.workspaceId).eq("provider", args.provider).eq("accountId", args.accountId)
+          ).unique()
+      : await ctx.db.query("platformConnections")
+          .withIndex("by_workspace_provider", (q) =>
+            q.eq("workspaceId", args.workspaceId).eq("provider", args.provider)
+          ).first();
     const now = new Date().toISOString();
     if (existing) {
       await ctx.db.patch(existing._id, {
@@ -207,5 +230,15 @@ export const disconnect = mutation({
     const conn = await ctx.db.get(connectionId);
     if (!conn || conn.workspaceId !== workspaceId) throw new Error("Connection not found");
     await ctx.db.delete(connectionId);
+  },
+});
+
+export const listByProviderForService = query({
+  args: { _serviceSecret: v.string(), workspaceId: v.id("workspaces"), provider: v.string() },
+  handler: async (ctx, { _serviceSecret, workspaceId, provider }) => {
+    requireServiceSecret(_serviceSecret);
+    return ctx.db.query("platformConnections")
+      .withIndex("by_workspace_provider", (q) => q.eq("workspaceId", workspaceId).eq("provider", provider))
+      .take(100);
   },
 });

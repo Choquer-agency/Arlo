@@ -85,3 +85,22 @@ export function enabledSourcesFor(client: Doc<"clients">): GoogleSourceDef[] {
 export function effectiveEnabledKeys(client: Doc<"clients">): string[] {
   return enabledSourcesFor(client).map((s) => s.key);
 }
+
+/** Combine active Google inventories, deduplicating resources shared with both logins. */
+export function combinedGoogleConnection(connections: Doc<"platformConnections">[] | undefined) {
+  const google = connections?.filter((c) => c.provider === "google") ?? [];
+  const active = google.filter((c) => c.status === "active");
+  const first = active[0] ?? google[0];
+  if (!first) return null;
+  const accounts = new Map<string, Account>();
+  for (const connection of active) {
+    for (const account of connection.availableAccounts ?? []) {
+      accounts.set(`${account.kind}:${account.id}`, account);
+    }
+  }
+  return {
+    ...first,
+    accountEmail: active.map((c) => c.accountEmail).filter(Boolean).join(", ") || undefined,
+    availableAccounts: Array.from(accounts.values()),
+  };
+}

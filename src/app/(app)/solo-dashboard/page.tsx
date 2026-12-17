@@ -11,7 +11,7 @@ import { YoutubeWidget } from "@/components/app/dashboard/YoutubeWidget";
 import { GbpWidget } from "@/components/app/dashboard/GbpWidget";
 import { ClaudeHero, StatusPanel } from "@/components/app/dashboard/ClaudeHero";
 import { ConnectorsBar } from "@/components/app/dashboard/ConnectorsBar";
-import { GOOGLE_SOURCES } from "@/lib/googleSources";
+import { GOOGLE_SOURCES, combinedGoogleConnection } from "@/lib/googleSources";
 import { useActiveWorkspace } from "@/components/providers/ActingWorkspaceProvider";
 
 // Solo dashboard only renders these five; keyed by GOOGLE_SOURCES[].key.
@@ -70,7 +70,7 @@ export default function SoloDashboardPage() {
   }
 
   const googleConnection =
-    connections.find((c: { provider: string }) => c.provider === "google") ?? null;
+    combinedGoogleConnection(connections);
 
   // A source is "live" once it's mapped to an account; only those get a data
   // widget. Unmapped sources are pointed to Connections via the bottom bar.

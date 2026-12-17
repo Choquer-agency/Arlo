@@ -52,7 +52,7 @@ export const youtubeConnector: MarketingConnector = {
 
   async fetch(ctx: ConnectorContext, query: MetricQuery): Promise<MetricResult> {
     const channelId = ctx.client.youtubeChannelId!;
-    const accessToken = await ctx.getAccessToken("google");
+    const accessToken = await ctx.getAccessToken("google", undefined, { id: ctx.client.youtubeChannelId!, kind: "yt_channel" });
 
     const params = new URLSearchParams({
       ids: `channel==${channelId}`,

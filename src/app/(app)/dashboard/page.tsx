@@ -7,7 +7,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { BusinessCard } from "@/components/app/dashboard/BusinessCard";
-import { liveCount, enabledSourcesFor, type Account } from "@/lib/googleSources";
+import { combinedGoogleConnection, liveCount, enabledSourcesFor, type Account } from "@/lib/googleSources";
 import { track } from "@/lib/posthog";
 import { useActiveWorkspace } from "@/components/providers/ActingWorkspaceProvider";
 
@@ -46,7 +46,7 @@ export default function DashboardPage() {
   if (ws === null) return null;
   if (ws.workspaceType === "solo") return <Skeleton />;
 
-  const googleConn = connections?.find((c) => c.provider === "google");
+  const googleConn = combinedGoogleConnection(connections);
   const googleConnected = googleConn?.status === "active";
   const availableAccounts: Account[] = googleConn?.availableAccounts ?? [];
 

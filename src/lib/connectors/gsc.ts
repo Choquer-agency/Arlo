@@ -36,7 +36,7 @@ export const gscConnector: MarketingConnector = {
   async fetch(ctx: ConnectorContext, query: MetricQuery): Promise<MetricResult> {
     const siteUrl = ctx.client.gscSiteUrl!;
 
-    const accessToken = await ctx.getAccessToken("google");
+    const accessToken = await ctx.getAccessToken("google", undefined, { id: ctx.client.gscSiteUrl!, kind: "gsc_site" });
     const oauth2 = new google.auth.OAuth2();
     oauth2.setCredentials({ access_token: accessToken });
     const client = google.searchconsole({ version: "v1", auth: oauth2 });

@@ -84,11 +84,18 @@ export async function GET(req: Request) {
   const userInfoRes = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
     headers: { Authorization: `Bearer ${tokens.access_token}` },
   });
+  if (!userInfoRes.ok) {
+    return NextResponse.json({ error: "Could not identify Google account" }, { status: 502 });
+  }
   const userInfo = (await userInfoRes.json()) as {
     id: string;
     email: string;
     name?: string;
   };
+
+  if (!userInfo.id || !userInfo.email || !tokens.refresh_token) {
+    return NextResponse.json({ error: "Google did not return an account identity or offline access. Please reconnect and grant access." }, { status: 400 });
+  }
 
   // Step 3: encrypt + store connection
   const { ciphertext, iv } = encryptCredentials(

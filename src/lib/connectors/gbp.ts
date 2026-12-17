@@ -55,7 +55,7 @@ export const gbpConnector: MarketingConnector = {
 
   async fetch(ctx: ConnectorContext, query: MetricQuery): Promise<MetricResult> {
     const location = ctx.client.gbpLocationName!;
-    const accessToken = await ctx.getAccessToken("google");
+    const accessToken = await ctx.getAccessToken("google", undefined, { id: ctx.client.gbpLocationName!, kind: "gbp_location" });
 
     const start = splitDate(query.dateRange.start);
     const end = splitDate(query.dateRange.end);

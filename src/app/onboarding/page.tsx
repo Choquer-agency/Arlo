@@ -9,7 +9,7 @@ import { ArloMark } from "@/components/ArloMark";
 import { SignInShell } from "@/components/SignInCard";
 import { AccountPicker } from "@/components/app/dashboard/AccountPicker";
 import { googleStartHref } from "@/lib/oauth";
-import { GOOGLE_SOURCES } from "@/lib/googleSources";
+import { GOOGLE_SOURCES, combinedGoogleConnection } from "@/lib/googleSources";
 import type { Doc, Id } from "../../../convex/_generated/dataModel";
 
 type WorkspaceType = "solo" | "agency";
@@ -286,7 +286,7 @@ function ConnectStep({
 }) {
   const connections = useQuery(api.platformConnections.listForWorkspace, { workspaceId });
   const clients = useQuery(api.clients.list, { workspaceId });
-  const googleConn = connections?.find((c) => c.provider === "google");
+  const googleConn = combinedGoogleConnection(connections);
   const googleConnected = googleConn?.status === "active";
   const accounts = googleConn?.availableAccounts ?? [];
   const business = clients?.[0];

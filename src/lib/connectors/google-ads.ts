@@ -79,7 +79,7 @@ export const googleAdsConnector: MarketingConnector = {
       );
     }
 
-    const accessToken = await ctx.getAccessToken("google");
+    const accessToken = await ctx.getAccessToken("google", undefined, { id: loginCustomerId || customerId, kind: "ads_customer" });
 
     const dims = query.dimensions?.length ? query.dimensions : ["campaign.id", "campaign.name"];
     const selectFields = [...dims, ...query.metrics];
