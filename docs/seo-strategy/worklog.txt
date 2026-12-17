@@ -4,6 +4,97 @@ Read 12-week-strategy.md + README.md + audits/* before picking up NEXT.
 Hard rules: build-gate every deploy; stage only files you changed; never 301 sister domains
 (choquer.agency/choquer.app/futurlabs.dev); keep ARLO a standalone entity (no FuturLabs/Choquer copy).
 
+## 2026-12-17 (Thu) — Built the /connect hub: closed the structural asymmetry 12-10/12-14 flagged
+between /compare (has a hub) and /connect (6 live connector pages with no index page of their own).
+SE Ranking MCP re-authenticated and working again this session (listProjects/getSummary/backlinks/
+domainAuthority all responded); AI Result Tracker LLM engines endpoint still 403 (unchanged). Rank
+flat 100 again today (today_avg/yesterday_avg both 100, top5/top10/top30/visibility all 0), domain
+trust flat 6, backlinks flat 3/2 refdomains — re-checked the 8pw.ru link specifically (NEXT item from
+12-14): still present, unchanged, first_seen 2026-12-08, still a low-relevance .ru redirector with no
+new signal, still not worth a disavow action.
+
+CONTEXT: re-pulled `src/lib/connectors/catalog.ts` fresh again before picking a task — still 6 `live`
+/ rest `coming_soon` (past ETA, e.g. Meta/LinkedIn Ads' "May 2026" ETA has now passed with no ship) or
+`waitlist`, unchanged; connector matrix 6/6, comparison hub 5/5, blog 10 posts all re-confirmed
+exhausted yet again. With content exhausted, took up 12-14's NEXT #5 candidate instead: `/connect`
+has 6 fully-built `/connect/[slug]` pages (`src/content/connectors.ts`, matching the catalog's 6
+`live` entries exactly) but no index/hub page — reachable only via `sitemap.xml`, the footer's
+"Connect to Claude" column, and each page's own `relatedConnectorSlugs` cross-links. `/compare` has
+had a real hub (shell + route.ts + CollectionPage/ItemList schema) since before this routine started;
+`/connect` never did. Note on architecture: `/compare`'s hub and leaf pages both use the legacy
+Webflow-exported static-shell pipeline (`_shell.html` + `route.ts` + `renderPage()`), but
+`/connect/[slug]/page.tsx` is already a plain React page (`ClientLayout`/`Nav`/`Footer`, Tailwind
+utility classes) — so the new hub was built the same way as its own children (React, not the Webflow
+shell) rather than mixed chrome between a Webflow-shell hub and React leaf pages.
+- PAGE: `src/app/connect/page.tsx` (new) / CHANGE: built the `/connect` hub as a React page mirroring
+  `/connect/[slug]`'s own architecture — hero, a 6-card grid (one per live connector, pulled live from
+  `getAllConnectorSlugs()`/`getConnectorBySlug()`, zero hardcoded duplication of `connectors.ts`), a
+  "don't see your data source" CTA to `/contact`, and the existing `FAQ` component (4 genuine,
+  fact-checked items: shared-OAuth, "what is MCP", what's not live yet, free/early-access pricing —
+  reuses the audited `FAQPage`-schema-emitting component rather than hand-rolling one). Page-level
+  `<script type="application/ld+json">` emits `CollectionPage` + `BreadcrumbList` (Home→Connect) +
+  `ItemList` of all 6 `/connect/[slug]` URLs — same shape as `/compare`'s hub schema. / TARGET: the
+  whole FOCUS connector-matrix cluster as a set (`google analytics mcp`, `google ads mcp`,
+  `search console mcp`, etc.) — gives Google/AI crawlers one page that lists and links all 6, the same
+  structural signal `/compare` already gives its 5 comparison pages / WHY: 6 of the site's
+  highest-priority pages had zero index/collection page of their own — no `ItemList` grouping them,
+  no dedicated crawl entry point, asymmetric with the exact-same-priority `/compare` cluster that's
+  had this since before the routine started / VERIFY: see below.
+- PAGE: `src/app/connect/[slug]/page.tsx` / CHANGE: pointed the breadcrumb at the new hub instead of
+  skipping straight to Home — both the JSON-LD `BreadcrumbList` (was 2-item Home→{source}, now 3-item
+  Home→Connect→{source}) and the matching visible `<nav>` breadcrumb, on all 6 live connector pages
+  (shared template). / TARGET: same 6 connector pages / WHY: this was the exact asymmetry 12-14's
+  NEXT #5 named — connector pages had no real breadcrumb parent; now they do, matching `/compare`'s
+  children which already breadcrumb through their hub / VERIFY: see below.
+- PAGE: `src/app/sitemap.ts`, `src/components/Footer.tsx`, `src/app/arlo/_components/footer.html` /
+  CHANGE: added a `/connect` sitemap entry (weekly, priority 0.9 — same tier as `/compare`'s hub
+  entry, which existed; `/connect` the hub itself was simply never in the sitemap before only its 6
+  children were); added a "Connect ARLO to Claude" link to the existing "Product" column in both the
+  React `Footer.tsx` and its static-HTML mirror, right after "Compare ARLO" — same column, same
+  pattern, so the hub now has the identical sitewide-nav equity its `/compare` counterpart already
+  had. / TARGET: `/connect` hub discoverability / WHY: a hub only crawlers can reach via sitemap isn't
+  symmetric with `/compare`, which is one click from every page's footer / VERIFY: see below.
+  VERIFY (all four changes, shared): `npm install && npm run build` — `✓ Compiled successfully`,
+  type-check passed, `Generating static pages (89/89)`, same 9 pre-existing `(app)/*` + `/welcome`
+  Convex-secret prerender failures as every prior session (not a regression — those 9 paths are
+  identical to 12-14's list and untouched by this session's files). Build-regenerated
+  `blog/manifest.json` reverted before staging; `git status` showed only the 5 intended files
+  touched (4 edited + 1 new). Verified live via `next dev`: `/connect` returns 200, parsed its
+  JSON-LD — `CollectionPage`/`ItemList` has all 6 connector URLs, separate `FAQPage` block present
+  and valid; all 6 card `href`s resolved to `/connect/{slug}` for every live connector, no duplicates
+  or missing ones. Parsed `/connect/google-analytics-mcp`'s JSON-LD — `BreadcrumbList` now 3-item
+  Home→Connect→GA4, matching visible nav rendering `Home / Connect / Google Analytics 4 (GA4)`
+  correctly with no layout gap. Curled `/sitemap.xml` — `https://askarlo.app/connect` now present.
+  Re-curled every `/`, `/compare*`, `/connect*`, `/destinations`, `/blog`, `/about`, `/contact` route
+  — all still 200, no regressions.
+
+NEXT:
+1. Watch this session's push-triggered IndexNow Action and SEO Report Email Action runs both succeed,
+   same as every prior push.
+2. SE Ranking MCP re-authentication (12-14's NEXT #2) is now resolved — connector responded normally
+   all session. AI Result Tracker (`PROJECT_listLlmEngines`) is still a separate, still-403 endpoint —
+   that one remains a human config task, unchanged for many months running.
+3. FOCUS cluster (connector matrix 6/6, comparison hub 5/5, blog 10 posts) re-confirmed exhausted yet
+   again this session — keep re-pulling `catalog.ts`/`destinations/catalog.ts` fresh each session
+   regardless, watching for any `coming_soon`/`waitlist` flip (note: Meta Ads' and LinkedIn Ads' "May
+   2026" `coming_soon` ETAs have now passed with no ship — not an SEO-actionable item, just flag it
+   stays on human/product's plate, not ours).
+4. Give today's `/connect` hub + breadcrumb fix, and 12-10's nav/footer fix, more time to show in GSC/
+   SE Ranking crawl stats — both still too early, especially with the brand-new hub URL.
+5. Consider whether `/connect` also deserves a top-level primary-nav entry the way `/compare` got in
+   12-10's session (currently reachable from the footer's "Product" column + "Connect to Claude"
+   column, same as `/compare` was before 12-10, but not from the top nav) — left for a dedicated
+   future session rather than rushed in alongside today's build, same reasoning 12-10 used for
+   `/compare`.
+6. Human decisions still open, unchanged: GSC sitemap submission (5+ months); off-page Phase 1 (0/6);
+   AI Result Tracker LLM engine config (still 403, many months running); the `www` redirect 307→301/
+   308 (Vercel domain-level config); a real Content-Security-Policy (needs live testing against GTM/
+   Convex this sandbox can't do); the second case study/testimonial (needs a real customer); a live
+   MCP OAuth test against a real ChatGPT connector.
+7. Next session due ~2026-12-21/24 (Mon/Thu cadence).
+
+=====================================================================================
+
 ## 2026-12-14 (Mon) — Schema/on-page fix: the /compare hub's own CollectionPage ItemList was
 missing `funnel-vs-arlo` (a stale hardcoded array that never got the 5th entry when that page
 shipped), and every one of the 6 `/connect/[slug]` pages had a breadcrumb — in BOTH the visible

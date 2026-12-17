@@ -13,6 +13,7 @@ const columns: { title: string; links: { label: string; href: string }[] }[] = [
       { label: "Overview", href: "/arlo" },
       { label: "Destinations", href: "/destinations" },
       { label: "Compare ARLO", href: "/compare" },
+      { label: "Connect ARLO to Claude", href: "/connect" },
       { label: "Pricing", href: "/welcome" },
       { label: "Start free", href: "/welcome" },
     ],

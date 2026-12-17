@@ -67,7 +67,8 @@ export default async function ConnectorPage({ params }: PageProps) {
           "@type": "BreadcrumbList",
           itemListElement: [
             { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-            { "@type": "ListItem", position: 2, name: page.sourceName },
+            { "@type": "ListItem", position: 2, name: "Connect", item: `${SITE_URL}/connect` },
+            { "@type": "ListItem", position: 3, name: page.sourceName },
           ],
         },
       },
@@ -107,6 +108,8 @@ export default async function ConnectorPage({ params }: PageProps) {
           <nav className="mb-8">
             <ol className="flex items-center gap-2 font-mono text-xs text-dark opacity-40">
               <li><Link href="/" className="hover:text-brand transition-colors">Home</Link></li>
+              <li>/</li>
+              <li><Link href="/connect" className="hover:text-brand transition-colors">Connect</Link></li>
               <li>/</li>
               <li className="opacity-60 truncate max-w-[40ch]">{page.sourceName}</li>
             </ol>
