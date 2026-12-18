@@ -4,6 +4,12 @@ Read 12-week-strategy.md + README.md + audits/* before picking up NEXT.
 Hard rules: build-gate every deploy; stage only files you changed; never 301 sister domains
 (choquer.agency/choquer.app/futurlabs.dev); keep ARLO a standalone entity (no FuturLabs/Choquer copy).
 
+## 2026-12-18 (Fri) — Weekly pulse: all 22 tracked keywords still flat at not-ranked (avg pos 100,
+40 straight flat daily checks), backlinks flat 3/2 refdomains (8pw.ru unchanged), Domain Trust flat
+6 (4th month), AI Result Tracker still 403. Both GitHub Actions (SEO Report Email, IndexNow Ping)
+green through today — nothing broken. 12-17's /connect hub ship is the only real movement, too early
+to show in rank. GA4 leads proxy still pending (no API access from this sandbox).
+
 ## 2026-12-17 (Thu) — Built the /connect hub: closed the structural asymmetry 12-10/12-14 flagged
 between /compare (has a hub) and /connect (6 live connector pages with no index page of their own).
 SE Ranking MCP re-authenticated and working again this session (listProjects/getSummary/backlinks/
