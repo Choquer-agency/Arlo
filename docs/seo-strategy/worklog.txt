@@ -4,6 +4,73 @@ Read 12-week-strategy.md + README.md + audits/* before picking up NEXT.
 Hard rules: build-gate every deploy; stage only files you changed; never 301 sister domains
 (choquer.agency/choquer.app/futurlabs.dev); keep ARLO a standalone entity (no FuturLabs/Choquer copy).
 
+## 2026-12-21 (Mon) — Nav fix: added "/connect" to the sitewide primary nav, the item 12-18's NEXT
+#5 explicitly left for "a dedicated future session" rather than rushing alongside that day's hub
+build — this is that session. Rank/backlinks/Domain Trust/AI Result Tracker all still flat (0/22,
+3/2 refdomains, DA 6, AI Result Tracker 403) — 41st straight flat rank session, no new signal.
+
+CONTEXT: live SE Ranking pull (`PROJECT_getSummary`, site_id 12704162): today_avg/yesterday_avg
+both 100, top5/top10/top30/visibility all 0. `DATA_getBacklinksSummary`: still 3 backlinks/2
+refdomains, `domain_inlink_rank` 6 — the 8pw.ru link unchanged, no new pattern, still not worth a
+disavow. `PROJECT_listLlmEngines`: still `403 Access denied` — AI Result Tracker remains
+unconfigured, unchanged for many months running.
+
+Re-pulled `src/lib/connectors/catalog.ts` and `src/lib/destinations/catalog.ts` fresh before
+picking a task: connector matrix still 6/6 live (GA4, Search Console, Google Ads, YouTube,
+PageSpeed Insights, Google Business Profile), everything else `coming_soon`/`waitlist` and past
+ETA (Meta/LinkedIn/Facebook-Instagram Pages "May 2026", TikTok Ads "June 2026", Shopify "April
+2026" — all now elapsed with no ship, still a human/product item, not SEO-actionable); comparison
+hub still 5/5; blog still 10 posts. FOCUS content backlog re-confirmed exhausted yet again. With
+content exhausted, took up 12-18's NEXT #5 instead — the real deferred candidate, not a filler
+task: `/connect` (built 12-17) had a working hub page and full footer linking (`Footer.tsx`'s
+"Connect ARLO to Claude" link + its own 6-item column) but, unlike `/compare` (added to primary
+nav 12-10), no entry in the sitewide top nav — read `src/components/Nav.tsx` end to end to confirm
+the `links` array still had `Services / Destinations / Compare / About / Blog / Contact`, no
+`Connect`, and the mirrored static `src/app/arlo/_components/nav.html` had the identical gap.
+- PAGE: `src/components/Nav.tsx`, `src/app/arlo/_components/nav.html` / CHANGE: added a top-level
+  "Connect" nav link (→ `/connect`) immediately after "Compare", in both the desktop `links` array
+  (also feeds the mobile menu, which reuses the same array) and the mirrored static HTML — same
+  position/pattern 12-10 used for "Compare". / TARGET: the `/connect` hub + its 6 live connector
+  pages as a set (`google analytics mcp`, `google ads mcp`, `search console mcp`, `youtube mcp`,
+  `google business profile mcp`, `pagespeed insights mcp` — the core FOCUS-cluster terms) / WHY:
+  closed the last real navigational-equity asymmetry between the two FOCUS content types — `/compare`
+  has had a primary-nav entry for 11 days, `/connect` (same priority, built one day after `/compare`'s
+  nav entry shipped) never did, reachable one click from every page only via the footer, one level
+  short of `/compare`'s reach / VERIFY: `npm install && npm run build` — `✓ Compiled successfully`,
+  `Generating static pages (89/89)`, same 9 pre-existing `(app)/*` + `/welcome` Convex-secret
+  prerender failures as every prior session (not a regression — identical path list). Build-
+  regenerated `package-lock.json` and `blog/manifest.json` reverted before staging; `git status`
+  showed only the 2 intended files touched. Verified live via `next dev`: curled `/about` (React
+  `Nav.tsx`) and `/` (static `nav.html` template) — both now render a `Connect` primary-nav item
+  (`class="arlo-nav_menu-item ui-inline-block"`) right after `Compare`, distinct from the
+  pre-existing footer "Connect ARLO to Claude" link (different class, no collision). Re-curled
+  `/`, `/about`, `/compare`, `/connect`, `/connect/google-analytics-mcp`, `/destinations`, `/blog`,
+  `/contact`, `/services/agency-owner` — all still 200, no regressions.
+
+NEXT:
+1. Watch this session's push-triggered IndexNow Action and SEO Report Email Action runs both
+   succeed, same as every prior push.
+2. FOCUS cluster (connector matrix 6/6, comparison hub 5/5, blog 10 posts) re-confirmed exhausted
+   yet again this session — keep re-pulling `catalog.ts`/`destinations/catalog.ts` fresh each
+   session regardless, watching for any `coming_soon`/`waitlist` flip (Meta/LinkedIn/FB-IG Pages
+   "May 2026" and Shopify "April 2026" ETAs have now all elapsed with no ship — still a human/
+   product item, not ours).
+3. Give today's nav fix a bit more time to settle, then check GSC/SE Ranking crawl stats for any
+   indexation movement on `/connect` and its 6 children — too early today, same reasoning every
+   prior internal-linking fix (12-10, 12-17) used.
+4. `/compare` and `/connect` now have full navigational parity (primary nav + footer + each hub's
+   own ItemList/CollectionPage schema + cross-links) — no further internal-linking asymmetry known
+   between the two FOCUS content types; next structural lever (if content/linking stays exhausted)
+   should come from GEO/schema or a genuinely new technical audit pass, not another nav tweak.
+5. Human decisions still open, unchanged: GSC sitemap submission (5+ months); off-page Phase 1
+   (0/6); AI Result Tracker LLM engine config (still 403, many months running); the `www` redirect
+   307→301/308 (Vercel domain-level config); a real Content-Security-Policy (needs live testing
+   against GTM/Convex this sandbox can't do); the second case study/testimonial (needs a real
+   customer); a live MCP OAuth test against a real ChatGPT connector.
+6. Next session due ~2026-12-24/25 (Mon/Thu cadence).
+
+=====================================================================================
+
 ## 2026-12-18 (Fri) — Weekly pulse: all 22 tracked keywords still flat at not-ranked (avg pos 100,
 40 straight flat daily checks), backlinks flat 3/2 refdomains (8pw.ru unchanged), Domain Trust flat
 6 (4th month), AI Result Tracker still 403. Both GitHub Actions (SEO Report Email, IndexNow Ping)
