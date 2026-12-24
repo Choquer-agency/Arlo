@@ -4,6 +4,84 @@ Read 12-week-strategy.md + README.md + audits/* before picking up NEXT.
 Hard rules: build-gate every deploy; stage only files you changed; never 301 sister domains
 (choquer.agency/choquer.app/futurlabs.dev); keep ARLO a standalone entity (no FuturLabs/Choquer copy).
 
+## 2026-12-24 (Thu) — Trust/accuracy fix: `src/content/shared.ts`'s Enterprise pricing tier (rendered
+live on the homepage via `Pricing.tsx`, including its hidden `<table>` built specifically for AI/search
+crawlers to extract pricing as structured data) hardcoded "All 107+ source types" — a stale number that
+has sat untouched since the original 2026-07-04 audit flagged it (`onpage-schema.md` Critical #10 /
+Action Plan #15, "numeric inconsistency... pick one accurate number before it ends up in schema"), never
+picked up across 170+ prior sessions because every session's FOCUS-cluster check kept finding the
+connector/comparison/blog content backlog exhausted first. Rank flat for a 42nd straight session
+(today_avg/yesterday_avg both 100, top5/top10/top30/visibility all 0), backlinks flat 3/2 refdomains
+(domain_inlink_rank 6, 8pw.ru link unchanged), Domain Trust flat 6, AI Result Tracker still `403 Access
+denied` (`listLlmEngines`) — all unchanged from every prior pulse.
+
+CONTEXT: per 12-21's NEXT #4, the next lever was meant to be GEO/schema or a genuinely new technical-
+audit finding, not another nav tweak — `/compare` and `/connect` already have full nav/footer/schema
+parity. Re-pulled `src/lib/connectors/catalog.ts`/`src/lib/destinations/catalog.ts` fresh first (per
+NEXT #2, every session): connector matrix still 6/6 live, comparison hub 5/5, blog 10 posts — FOCUS
+content backlog re-confirmed exhausted yet again. With content exhausted, re-read `onpage-schema.md`
+end to end looking for any of its 17 action-plan items not yet closed by a prior session, instead of
+assuming the whole file was stale. Cross-checked each one against current code (grepped for
+`BreadcrumbList`, `metadataBase`, canonical, `ItemList`, `Review` schema, and the audit's flagged "14 /
+107+ / 325+" platform-count inconsistency) — found `BreadcrumbList`/canonical/`metadataBase`/`ItemList`
+all already shipped by earlier sessions, but item #15 (numeric inconsistency) had genuinely never been
+touched: counted `CONNECTOR_CATALOG` directly (142 real entries, all statuses — the actual total ARLO
+can eventually pull from) against the hardcoded "107+" claim and confirmed it understates reality by 35.
+A second instance of the same stale number was on the (behind-auth, non-indexed) `/demo/settings/
+billing` page.
+- PAGE: `src/content/shared.ts` (Enterprise `pricingTiers` entry) / CHANGE: replaced the hardcoded
+  `"All 107+ source types"` string with `` `All ${CATALOG_COUNT}+ source types` ``, importing
+  `CATALOG_COUNT` from `src/lib/connectors/catalog.ts` (an existing derived export,
+  `CONNECTOR_CATALOG.length`) so the figure is generated from the real catalog and can never drift out
+  of sync again the way the "107+"/"325+"/"14 platforms" trio did. Renders as "All 142+ source types" —
+  both in the visible Enterprise card and in the `sr-only` semantic `<table>` that mirrors the same data
+  specifically for AI/search crawlers. / TARGET: "ARLO pricing" / "ARLO enterprise" queries and any
+  AI-Overview / LLM citation drawing on the homepage's AI-crawler-facing pricing table — accuracy of a
+  number that feeds that table directly / WHY: a stale, understated figure sitting in the one piece of
+  content on the site built expressly to be machine-read for pricing data is exactly the kind of
+  GEO/trust defect `onpage-schema.md` warned would "end up in schema" — fixing it at the source (the
+  catalog) instead of re-hardcoding a new number closes the item for good instead of creating a new
+  future drift bug. / VERIFY: see below.
+- PAGE: `src/app/demo/settings/billing/page.tsx` / CHANGE: same fix, same `CATALOG_COUNT` import, for
+  the identical hardcoded "All 107+ source types" line in the demo app's billing page. / TARGET: n/a
+  (behind-auth demo route, not indexed) / WHY: same stale number, same file pattern — fixed alongside
+  the marketing-page instance for consistency rather than leaving a second copy to drift later. / VERIFY:
+  see below.
+  VERIFY (both changes, shared): `npm install && npm run build` — `✓ Compiled successfully`, `Generating
+  static pages (89/89)`, same 9 pre-existing `(app)/*` + `/welcome` Convex-secret prerender failures as
+  every prior session (not a regression — identical path list). Build-regenerated `package-lock.json`
+  and `blog/manifest.json` reverted before staging; `git status` showed only the 2 intended files
+  touched. Verified live via `next dev`: curled `/` — Enterprise tier now renders "All 142+ source types"
+  in both the visible card and the hidden AI-crawler `<table>`; curled `/demo/settings/billing` (200,
+  follows redirect) — same corrected string. Re-curled `/`, `/about`, `/pricing`, `/compare`, `/connect`,
+  `/destinations`, `/blog`, `/contact`, `/services/agency-owner` — all still 200, no regressions.
+
+NEXT:
+1. Watch this session's push-triggered IndexNow Action and SEO Report Email Action runs both succeed,
+   same as every prior push.
+2. FOCUS cluster (connector matrix 6/6, comparison hub 5/5, blog 10 posts) re-confirmed exhausted yet
+   again this session — keep re-pulling `catalog.ts`/`destinations/catalog.ts` fresh each session
+   regardless, watching for any `coming_soon`/`waitlist` flip (Meta/LinkedIn/FB-IG Pages "May 2026" and
+   Shopify "April 2026" ETAs have now all elapsed with no ship — still a human/product item, not ours).
+3. `onpage-schema.md`'s remaining open items, re-verified this session: §3.7 `Review` schema for the
+   one real, attributed testimonial (now folded into the `how-choquer-agency-uses-arlo` blog post since
+   the old `/work/choquer-agency` route no longer exists — re-check `src/content/case-studies.ts` /
+   `FeaturedCaseStudy.tsx` next session to see whether a `Review` block is still a clean, honest fit
+   there, same "no fabricated rating" constraint as always); `ConnectSection.tsx`'s own "325+ platforms"
+   string was found during this session's grep but is dead code (not imported/rendered anywhere) — low
+   priority, flagged but not fixed, since it has zero live SEO impact.
+4. Give today's fix a bit more time to settle (it's a pricing-page copy accuracy change, not a new
+   indexable page, so no indexation check is needed — just watch for any Search Console pricing-
+   rich-result eligibility signal if that's ever configured).
+5. Human decisions still open, unchanged: GSC sitemap submission (5+ months); off-page Phase 1 (0/6);
+   AI Result Tracker LLM engine config (still 403, many months running); the `www` redirect 307→301/308
+   (Vercel domain-level config); a real Content-Security-Policy (needs live testing against GTM/Convex
+   this sandbox can't do); the second case study/testimonial (needs a real customer); a live MCP OAuth
+   test against a real ChatGPT connector.
+6. Next session due ~2026-12-28/29 (Mon/Thu cadence).
+
+=====================================================================================
+
 ## 2026-12-21 (Mon) — Nav fix: added "/connect" to the sitewide primary nav, the item 12-18's NEXT
 #5 explicitly left for "a dedicated future session" rather than rushing alongside that day's hub
 build — this is that session. Rank/backlinks/Domain Trust/AI Result Tracker all still flat (0/22,

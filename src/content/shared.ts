@@ -1,4 +1,5 @@
 import { ProcessStep, Testimonial, FAQItem, PricingTier, ComparisonRow } from "./config";
+import { CATALOG_COUNT } from "@/lib/connectors/catalog";
 
 /* ─── Process Steps ─── */
 
@@ -318,7 +319,7 @@ export const pricingTiers: PricingTier[] = [
       "For agency networks needing unlimited scale, SSO, and a dedicated CSM.",
     includes: [
       "Unlimited clients",
-      "All 107+ source types",
+      `All ${CATALOG_COUNT}+ source types`,
       "Unlimited team & calls",
       "SSO / SAML",
       "Dedicated CSM",

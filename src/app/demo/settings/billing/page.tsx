@@ -1,11 +1,12 @@
 import { Check } from "lucide-react";
+import { CATALOG_COUNT } from "@/lib/connectors/catalog";
 
 // In the demo, everyone is on Studio with full, unlimited access — there is no
 // billing, no plan chooser, and no usage caps to manage.
 const INCLUDED = [
   "Unlimited client accounts",
   "Unlimited connections",
-  "All 107+ source types",
+  `All ${CATALOG_COUNT}+ source types`,
   "Unlimited MCP calls",
   "Unlimited AI insights",
   "Unlimited team members",
