@@ -4,6 +4,16 @@ Read 12-week-strategy.md + README.md + audits/* before picking up NEXT.
 Hard rules: build-gate every deploy; stage only files you changed; never 301 sister domains
 (choquer.agency/choquer.app/futurlabs.dev); keep ARLO a standalone entity (no FuturLabs/Choquer copy).
 
+## 2026-12-25 (Fri) — Weekly pulse: all 22 tracked keywords still flat at not-ranked (avg pos 100,
+43rd straight flat session; top5/top10/top30/visibility all 0), backlinks flat 3/2 refdomains (8pw.ru
+unchanged), Domain Trust flat 6, AI Result Tracker still 403 (`listLlmEngines`). Both GitHub Actions
+(SEO Report Email, IndexNow Ping) green through today — nothing broken. 12-24's pricing-accuracy fix
+(`CATALOG_COUNT`, 107+→142+) is the only movement since 12-18, too early/too minor to show in rank.
+FOCUS cluster re-confirmed exhausted (connector matrix 6/6 live of 142 cataloged, comparison hub 5/5,
+blog 10 posts). GA4 leads proxy + GSC traffic still pending (no API access from this sandbox).
+
+=====================================================================================
+
 ## 2026-12-24 (Thu) — Trust/accuracy fix: `src/content/shared.ts`'s Enterprise pricing tier (rendered
 live on the homepage via `Pricing.tsx`, including its hidden `<table>` built specifically for AI/search
 crawlers to extract pricing as structured data) hardcoded "All 107+ source types" — a stale number that
