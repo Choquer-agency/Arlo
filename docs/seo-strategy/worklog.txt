@@ -4,6 +4,100 @@ Read 12-week-strategy.md + README.md + audits/* before picking up NEXT.
 Hard rules: build-gate every deploy; stage only files you changed; never 301 sister domains
 (choquer.agency/choquer.app/futurlabs.dev); keep ARLO a standalone entity (no FuturLabs/Choquer copy).
 
+## 2026-12-28 (Mon) — New content: "Local SEO Reporting for Multi-Location Clients" blog post —
+closes content.md's §9 blog idea #7 ("Multi-location/franchise clients: reporting on 40 Google
+Business Profile locations without losing your mind"), queued since the roadmap was written
+2026-07-04 and never shipped across 44+ sessions because every session's connector/comparison
+content-backlog check kept finding that backlog exhausted first and stopping there. Rank still
+flat (today_avg/yesterday_avg both 100, 0/22 top5/top10/top30/visibility) — 44th straight flat
+session — and backlinks still flat 3/2 refdomains (domain_inlink_rank 6) on a fresh pull.
+
+CONTEXT: re-verified the FOCUS cluster fresh before picking a task — connector matrix still 6/6
+live (`src/lib/connectors/catalog.ts` unchanged: ga4, gsc, google_ads, youtube, pagespeed, gbp),
+comparison hub still 5/5 (`src/content/comparisons.ts`), blog still showed 10 posts going in. With
+that backlog re-confirmed exhausted yet again, read `audits/onpage-schema.md`'s §3.7/Action Plan
+#14 Review-schema item (the one open item flagged by 12-25's NEXT #3) end to end instead of taking
+it at face value — it recommends attaching `Review` schema to the Choquer Agency testimonial on
+what used to be `/work/choquer-agency`. That page no longer exists (content folded into the
+`how-choquer-agency-uses-arlo` blog post months ago), and more importantly this session's own
+HARD RULE #2 ("no FuturLabs/Choquer-agency copy or **schema** in ARLO's own pages") directly
+forbids shipping it — the July audit predates that rule. **Deliberately skipped, not just
+deferred**: this is a real conflict between a stale audit recommendation and a current hard rule,
+not an oversight, and no future session should re-open it without a human first resolving which
+instruction wins. Fell back to `audits/content.md`'s original 12-post blog roadmap (§9) instead,
+cross-checked against the 10 shipped posts in `src/content/blog/posts/us/` — items #1 (what is
+MCP), #6 (churn risk), #12 (data security) were covered; #7 (multi-location GBP reporting) never
+was, despite the connector it depends on (`/connect/google-business-profile-mcp`) shipping
+2026-08-03. Pulled live keyword data before writing (not inventing numbers): "local seo reporting"
+genuinely has data — 210/mo, KD 18, Local/Commercial intent, US — and "google business profile
+api" (480/mo, KD 19) is the real API the connector is built on, both freely citable without
+fabrication. ("multi location google business profile", "google business profile mcp",
+"franchise marketing reporting" and a few other candidate phrasings returned zero SE Ranking data
+— not used as the primary target, consistent with every prior session's no-fabricated-volume
+rule.)
+- PAGE: `/blog/local-seo-reporting-multi-location-gbp` (new) / CHANGE: added
+  `src/content/blog/posts/us/local-seo-reporting-multi-location-gbp.md` — a practical framework for
+  local SEO reporting once a client has many Google Business Profile locations: why single-location
+  reporting habits break at scale, the 5 metrics that matter (search/maps impressions, call clicks,
+  direction requests, website clicks, review count/rating — pulled verbatim from the real GBP
+  connector's own documented metrics in `src/content/connectors.ts`, nothing invented), and a
+  3-comparison reporting framework (period-over-period, vs. client average, review velocity). Closes
+  with an honest "How ARLO fits in" section linking the GBP connector + Search Console MCP +
+  account-manager/agency-owner service pages, and a 4-question FAQ that's explicit about what the
+  connector does NOT do (no diagnosis of *why* a metric moved, no location-count limit claimed
+  beyond what OAuth actually covers) — same honesty pattern as every other post and connector FAQ.
+  Uses the existing `getAllBlogPosts()` pipeline (no manual registration needed — sorts by date,
+  becomes the new featured post automatically). / TARGET: primary "local seo reporting" (210/mo,
+  KD 18); secondary "google business profile api" (480/mo, KD 19) woven in naturally since that's
+  the literal API the GBP connector calls / WHY: a real, previously-identified content gap tied to
+  a connector that's been live for 4.5 months with no supporting blog content, not a filler post —
+  closes the single most-overdue item in the original 12-post content roadmap / VERIFY: `npm install
+  && npm run build` — `✓ Compiled successfully`, `Generating static pages (89/89)`, same 9
+  pre-existing `(app)/*` + `/welcome` Convex-secret prerender failures as every prior session (not a
+  regression). `git checkout -- package-lock.json src/content/blog/manifest.json` reverted the two
+  build-regenerated files (manifest.json is committed as `[]` and rebuilt from the posts directory
+  every build — same pattern as every prior session); `git status` showed only the 1 new post file.
+  Ran `next dev`, curled `/blog/local-seo-reporting-multi-location-gbp` (200) — confirmed correct
+  `<title>`, per-page canonical (not homepage), valid `BlogPosting` JSON-LD, the GBP connector link,
+  and the FAQ section all rendered; curled `/blog` — new post appears as the featured card (dates
+  sort newest-first, no manual wiring needed); confirmed `local-seo-reporting-multi-location-gbp`
+  appears in the built `sitemap.xml`. Re-curled `/`, `/connect/google-business-profile-mcp`,
+  `/services/account-manager`, `/services/agency-owner` — all still 200, no regressions.
+- ALSO (attempted, blocked): tried adding "google business profile mcp" and "pagespeed insights
+  mcp" to SE Ranking's 22 tracked keywords — both connector pages have been live since 2026-08-03
+  and 2026-11-30 respectively but were never added to the tracked list (a genuine measurement gap
+  found while auditing the tracked-keyword set against the live connector matrix, not a new
+  content issue). `PROJECT_addKeywords` returned `403 — exceeded daily limits for adding keywords,
+  try again tomorrow`. Not done this session; flagged below.
+
+NEXT:
+1. Watch this session's push-triggered IndexNow Action and SEO Report Email Action runs both
+   succeed, same as every prior push.
+2. Finish the attempted-but-blocked keyword-tracking fix: add "google business profile mcp",
+   "pagespeed insights mcp" (both live connector pages, never tracked), and "local seo reporting"
+   (today's new post) to SE Ranking project 12704162's keyword list — `PROJECT_addKeywords` hit a
+   daily cap this session, should clear by the next one.
+3. FOCUS cluster (connector matrix 6/6, comparison hub 5/5) still exhausted; blog backlog is now
+   11/12 of the original `content.md` roadmap — only §9 item #11 ("QBR prep in 2026") remains
+   genuinely unaddressed and unblocked by a non-live connector. Item #2 (neutral Windsor vs.
+   Supermetrics vs. Arlo blog piece) and item #9 (GA4+Meta+Shopify in one conversation) are the
+   other two gaps in the original 12, but #9 depends on Meta Ads/Shopify going live (`coming_soon`
+   in `catalog.ts`) — do not write it early, matches the exact mistake 11-16/11-19 already had to
+   walk back twice (claiming a non-live connector works).
+4. The `onpage-schema.md` §3.7/Action Plan #14 Review-schema item is now explicitly CLOSED as
+   "will not do" per this session's HARD RULE #2 conflict — stop re-flagging it as pending in
+   future sessions unless a human explicitly revisits the hard rule.
+5. Give today's post a cycle to settle before checking any indexation signal — same reasoning
+   every prior new-content session has used.
+6. Human decisions still open, unchanged: GSC sitemap submission (5+ months); off-page Phase 1
+   (0/6); AI Result Tracker LLM engine config (still 403, many months running); the `www` redirect
+   307→301/308 (Vercel domain-level config); a real Content-Security-Policy (needs live testing
+   against GTM/Convex this sandbox can't do); a live MCP OAuth test against a real ChatGPT
+   connector.
+7. Next session due ~2026-12-31/2027-01-01 (Mon/Thu cadence).
+
+=====================================================================================
+
 ## 2026-12-25 (Fri) — Weekly pulse: all 22 tracked keywords still flat at not-ranked (avg pos 100,
 43rd straight flat session; top5/top10/top30/visibility all 0), backlinks flat 3/2 refdomains (8pw.ru
 unchanged), Domain Trust flat 6, AI Result Tracker still 403 (`listLlmEngines`). Both GitHub Actions
