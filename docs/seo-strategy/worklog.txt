@@ -4,6 +4,91 @@ Read 12-week-strategy.md + README.md + audits/* before picking up NEXT.
 Hard rules: build-gate every deploy; stage only files you changed; never 301 sister domains
 (choquer.agency/choquer.app/futurlabs.dev); keep ARLO a standalone entity (no FuturLabs/Choquer copy).
 
+## 2026-12-31 (Thu) — New content: "Quarterly Business Review Template for Agencies" blog post —
+closes content.md's §9 blog idea #11 ("QBR prep in 2026..."), the last genuinely unaddressed and
+unblocked item in the original 12-post roadmap (12-28's NEXT #3 confirmed items #2 and #9 both
+blocked on non-live connectors/comparisons, leaving #11 as the only remaining open slot). Rank
+still flat (today_avg/yesterday_avg both 100, 0/22 top5/top10/top30/visibility) — 45th straight
+flat session — backlinks still flat 3/2 refdomains (domain_inlink_rank 6) on a fresh pull.
+
+CONTEXT: re-verified FOCUS cluster fresh first (every session's rule): connector matrix still 6/6
+live (`catalog.ts` unchanged), comparison hub still 5/5 (`comparisons.ts`), blog now 11 posts going
+in. Before writing, pulled live SE Ranking data for QBR-shaped keywords instead of assuming the
+content.md title's framing had search volume behind it: "qbr prep", "quarterly client review",
+"quarterly business review agency", "client reporting automation", "automate qbr", and "agency qbr"
+all returned zero data (not used); "quarterly business review template" (390/mo, KD 13,
+Informational) and "qbr template" (320/mo, KD 16, Informational) both had real data and became the
+primary/secondary targets — a template-intent framing, not the "QBR prep" phrasing content.md
+originally suggested, since that's what searchers are actually typing. Grepped the existing 10 posts
++ `services.ts` first to avoid duplicating ground already covered: `client-reporting-for-agencies.md`
+covers the general reporting problem and `how-choquer-agency-uses-arlo.md` covers QBR as a case-study
+anecdote, but neither is a standalone, reusable QBR template — confirmed this was a genuinely new
+angle, not a rewrite of existing content.
+- PAGE: `/blog/quarterly-business-review-template-for-agencies` (new) / CHANGE: added
+  `src/content/blog/posts/us/quarterly-business-review-template-for-agencies.md` — an actual 5-section
+  QBR template built for marketing-agency accounts specifically (quarter-in-one-slide, channel-by-
+  channel performance, what-moved-and-why, wins/honest-misses, next-quarter plan), plus an honest
+  breakdown of where QBR prep time really goes (pulling numbers, rebuilding charts, writing the "why",
+  formatting) sourced from the same prep-time pain points already stated on the account-manager persona
+  page (`services.ts` "QBR prep that eats a full day" / "QBR prep in a fraction of the time" — reused
+  verbatim framing, not invented). Closes with an honest "How ARLO fits in" section that's explicit
+  ARLO replaces only the data-pull sections (1–2), not the strategic judgment in 3–5, and a 4-question
+  FAQ addressing the "does ARLO build the deck" question directly (no — same honesty pattern as every
+  other post). Uses the existing `getAllBlogPosts()` pipeline, becomes the new featured post
+  automatically by date. / TARGET: primary "quarterly business review template" (390/mo, KD 13);
+  secondary "qbr template" (320/mo, KD 16) / WHY: closes the last open item in the original 12-post
+  content roadmap with a page built around confirmed live search demand rather than an invented title
+  / VERIFY: `npm install && npm run build` — `✓ Compiled successfully`, `Generating static pages
+  (89/89)`, same 9 pre-existing `(app)/*` + `/welcome` Convex-secret prerender failures as every prior
+  session (not a regression). `git checkout -- package-lock.json src/content/blog/manifest.json`
+  reverted the two build-regenerated files; `git status` showed only the 1 new post file. Confirmed
+  `quarterly-business-review-template-for-agencies` in the built `sitemap.xml`. Ran `next dev`, curled
+  the new post (200) — confirmed per-page `<title>`, per-page canonical (not homepage), valid
+  `BlogPosting` JSON-LD, all 5 connector links resolve 200, and the FAQ section rendered; curled
+  `/blog` — new post appears as the featured card. Re-curled `/`, `/services/account-manager`,
+  `/connect/google-analytics-mcp`, `/connect/google-business-profile-mcp` — all still 200, no
+  regressions.
+- ALSO (noted, not fixed — out of scope for this session's 1–2-change rule): no blog post on the site
+  emits `FAQPage` JSON-LD despite every post having an FAQ section (confirmed via curl grep on this
+  post and `client-reporting-for-agencies.md` — neither returns `"@type":"FAQPage"`, only
+  `BlogPosting`). This is a site-wide gap across all 11 posts (likely `src/app/blog/[slug]/page.tsx`
+  never wiring FAQ content into schema), not something introduced today — flagged below as a real,
+  scoped technical fix for a future session instead of attempted as a same-session add-on.
+- ALSO (attempted, blocked again): retried `PROJECT_addKeywords` for "google business profile mcp",
+  "pagespeed insights mcp", "local seo reporting" (blocked by daily cap on 12-28, expected to clear) —
+  still `403 — exceeded daily limits for adding keywords, try again tomorrow`. This is now blocked
+  across at least two consecutive sessions; worth a human check on whether SE Ranking's "daily" cap is
+  actually resetting, since two tries 3 days apart both hit it.
+
+NEXT:
+1. Watch this session's push-triggered IndexNow Action and SEO Report Email Action runs both
+   succeed, same as every prior push.
+2. Retry the keyword-tracking addition a third time: "google business profile mcp", "pagespeed
+   insights mcp", "local seo reporting" (now also add "quarterly business review template", "qbr
+   template" from today) to SE Ranking project 12704162 — blocked twice now (12-28, 12-31); if it
+   blocks a third time, flag to a human instead of retrying indefinitely.
+3. Scoped technical fix now identified: wire `FAQPage` JSON-LD into `src/app/blog/[slug]/page.tsx`
+   from each post's existing FAQ markdown section (pattern to follow: `src/components/FAQ.tsx`'s
+   `FAQPage` emission, per the 12-24-and-earlier on-page work) — AI-Overview-eligible markup across
+   all 11 posts in one component-level fix, not a content task.
+4. FOCUS cluster (connector matrix 6/6, comparison hub 5/5) exhausted; blog backlog is now fully
+   closed (12/12 of the original `content.md` roadmap — items #2 and #9 remain intentionally deferred
+   per 12-28's NEXT #3 since they depend on non-live connectors/comparisons; everything else shipped).
+   Next content lever is either a genuinely new keyword/content gap found by re-reading the audits
+   fresh, or the technical #3 fix above.
+5. The `onpage-schema.md` §3.7/Action Plan #14 Review-schema item stays CLOSED as "will not do" per
+   12-28's HARD RULE #2 conflict — do not re-flag it.
+6. Give today's post a cycle to settle before checking any indexation signal — same reasoning every
+   prior new-content session has used.
+7. Human decisions still open, unchanged: GSC sitemap submission (5+ months); off-page Phase 1 (0/6);
+   AI Result Tracker LLM engine config (still 403, many months running); the `www` redirect
+   307→301/308 (Vercel domain-level config); a real Content-Security-Policy (needs live testing
+   against GTM/Convex this sandbox can't do); a live MCP OAuth test against a real ChatGPT connector;
+   whether SE Ranking's keyword-add daily cap is genuinely resetting (item #2 above).
+8. Next session due ~2027-01-01/2027-01-05 (Mon/Thu cadence).
+
+=====================================================================================
+
 ## 2026-12-28 (Mon) — New content: "Local SEO Reporting for Multi-Location Clients" blog post —
 closes content.md's §9 blog idea #7 ("Multi-location/franchise clients: reporting on 40 Google
 Business Profile locations without losing your mind"), queued since the roadmap was written
