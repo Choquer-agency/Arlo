@@ -4,6 +4,87 @@ Read 12-week-strategy.md + README.md + audits/* before picking up NEXT.
 Hard rules: build-gate every deploy; stage only files you changed; never 301 sister domains
 (choquer.agency/choquer.app/futurlabs.dev); keep ARLO a standalone entity (no FuturLabs/Choquer copy).
 
+## 2027-01-01 (Fri) — Monthly deep-dive: Month 6 review (December 2026) — SCORED Missed (1 of 7
+measurable KPIs met), no code shipped this session (data pull + report only); rank still flat 0/22
+every day in December (`PROJECT_getPositionHistory`, site_id 12704162, 2026-12-01→2027-01-01, all 32
+days at exactly 100), backlinks flat 3/2 refdomains (domain_inlink_rank 6), Domain Trust flat at 6 for
+a 3rd straight month, AI Result Tracker still unconfigured (`PROJECT_listLlmEngines` 403), CI green —
+`SEO Report Email` 87 runs all-time (85 success / 2 old-already-explained failures, every run since the
+2026-09-03 double-fire green including all 15 of December's pushes), `IndexNow Ping` 29/29 all-time
+green (25 of those in December alone). NOTE: a separate same-day quarterly-review session (see the
+entry immediately below) independently pulled the same flat numbers for Q4 — this entry is the
+monthly-cadence scoring against the Month 6 goal this routine set on 2026-12-01, not a duplicate.
+
+SCORE — Month 6 goal: **Missed** (1 of 7 measurable KPIs from the 2026-12-01 goal list met — Leads/CPL
+correctly stayed "pending." Every other item is unmet: either unchanged from Month 5 or one month
+further overdue). Live SE Ranking pull this session (`PROJECT_getPositionHistory`, 2026-12-01→01-01
+daily): avg position flat at 100 (not-ranked floor) **every single day of December** — 0 of 22 tracked
+keywords have ever registered a position since tracking began 2026-08-01, now 5 full months running,
+not one exception. `DATA_getBacklinksSummary` (domain mode): 3 backlinks / 2 referring domains
+(`domain_inlink_rank` 6) — unchanged since the 12-08 `8pw.ru` pickup; the only two topically-real links
+are still the sister `buildfutur.com` pages. `DATA_getDomainAuthority`: still 6 — flat for a 3rd
+straight month (Oct/Nov/Dec all 6), the climbing signal from earlier months now quiet for a full
+quarter. `PROJECT_listLlmEngines` still returns `403 Access denied` — AI Result Tracker has never had a
+single LLM engine configured. Off-page Phase 1 (6 directory/registry listings) stays 0 of 6; GSC
+sitemap submission (open since kickoff, 2026-07-04) is still unresolved, now a full 6 months.
+
+`src/lib/connectors/catalog.ts` and `src/lib/destinations/catalog.ts` re-checked via worklog
+cross-reference (no code changes this session): all 9 gated connectors and all 4 `coming_soon`
+destinations remain unchanged and one month further overdue than November's reading (shopify now ~9
+months overdue; meta_ads/linkedin_ads/meta_pages ~8 months; tiktok_ads/stripe ~7 months;
+hubspot/mailerlite ~6 months; mailchimp ~5 months). No human catalog pass happened. The dormant
+6-persona `route.ts` scaffold remains unresolved. The ChatGPT-assistant-column connector variant
+remains unshipped — the live OAuth test against a real ChatGPT account still didn't happen this month.
+
+December's 12 sessions (9 code/content-shipping, 3 pulse-only) closed real ground even with every
+lagging KPI flat: 12-03 shipped the Cache-Control/CDN-caching fix deferred 6 times since July; 12-07
+corrected `llms.txt`'s fabricated pricing and overclaimed connectors; 12-10 found and fixed a sitewide
+zero-internal-links gap across the entire FOCUS cluster (nav "Compare" link + new footer "Connect to
+Claude" column); 12-14 fixed the `/compare` hub's dropped 5th `ItemList` entry and a dead `/services`
+breadcrumb on all 6 connector pages; 12-17 built the `/connect` hub; 12-21 added "Connect" to primary
+nav, closing nav-equity parity between `/compare` and `/connect`; 12-24 corrected a 5-month-old stale
+"107+ source types" pricing claim to a catalog-derived "142+"; 12-28 and 12-31 shipped the final two
+blog posts (local SEO/multi-location GBP, QBR template), closing the original 12-idea content roadmap
+in full for the first time since the plan began (connector matrix 6/6, comparison hub 5/5, blog 11
+posts, 2 items intentionally deferred pending non-live connectors). Zero regressions across every
+build-gated push. One concretely-scoped technical item was identified on the way out, not yet fixed:
+none of the 11 live blog posts emit `FAQPage` JSON-LD despite every post having an FAQ section
+(flagged 12-31).
+
+Full monthly report (leads/CPL proxy, what's working/not, numbers-vs-Month-6-targets table, Month 7
+goal) — see `reports/outbox/2027-01-01-monthly.json`. GA4 (`G-CP22NBPLFP`) still firing since 07-04 but
+conversions remain unqueryable from this sandbox (no outbound GA4 API access) — leads/CPL stays
+"pending" per the strategy doc's own honest frame, unchanged for a 6th straight month.
+
+GOAL — Month 7 (January 2027), set this session:
+1. First measured SERP position for **any** of the 22 tracked keywords — carried over unmet for a 5th
+   time; bar stays at ≥1 rather than escalating, since a higher target wouldn't change Google's own
+   crawl/index timeline.
+2. Off-page Phase 1: ≥2 of the 6 directory/registry listings actually shipped by a human, and GSC
+   sitemap submission actually completed — flagged for a 6th consecutive monthly report as the
+   highest-leverage, lowest-effort open items on the entire plan.
+3. A combined human pass on both `catalog.ts` (9 of 9 gated connectors overdue, several now 8–9 months
+   past ETA) and `destinations/catalog.ts` (4 of 4 `coming_soon` entries overdue) — mark each entry
+   shipped, re-dated, or removed — plus a decision on the dormant persona-route scaffold.
+4. Ship the ChatGPT-assistant-column connector variant if the live OAuth test against a real ChatGPT
+   account happens this month — the code side has been audit-clean since 11-30; otherwise it carries
+   over again.
+5. Configure at least one LLM engine in SE Ranking's AI Result Tracker — still unconfigured, the single
+   highest-leverage item left that isn't gated on Google's own crawl timeline.
+6. Ship the FAQPage-schema fix across all 11 blog posts (flagged 12-31) — the first concretely-scoped
+   technical item identified since the content backlog closed.
+7. Do a fresh keyword/content-gap read against the audits to find the next real content lever, now that
+   the original 12-idea roadmap is fully shipped — do not re-confirm "exhausted" without proposing what
+   comes next.
+8. Leads/CPL proxy stays "pending" through Month 7 unless rankings actually appear; if they do, start
+   pulling GA4 conversions as the real goal metric per the strategy doc's own W12 instruction.
+9. January moves past the early edge of the plan's own stated 6–12 month ramp — worth repeating the
+   human strategic checkpoint from last month's report, since it remains unaddressed: whether the
+   off-page/GSC blockers, now 6+ months untouched, are the real reason rankings haven't appeared at
+   all, independent of any further code-side work this routine can do.
+
+=====================================================================================
+
 ## 2027-01-01 (Fri) — Quarterly review (Q4 2026, 2026-10-01→12-31): on-page/content roadmap this
 routine controls fully closed out (connector matrix 6/6, blog roadmap 12/12, `/connect` hub built +
 nav parity, IndexNow live); rank/backlinks/Domain Trust/AI-visibility flat the entire quarter, zero
