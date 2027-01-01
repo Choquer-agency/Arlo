@@ -4,6 +4,21 @@ Read 12-week-strategy.md + README.md + audits/* before picking up NEXT.
 Hard rules: build-gate every deploy; stage only files you changed; never 301 sister domains
 (choquer.agency/choquer.app/futurlabs.dev); keep ARLO a standalone entity (no FuturLabs/Choquer copy).
 
+## 2027-01-01 (Fri) — Weekly pulse only, no code changes — rank/backlinks/DA/AI tracker still flat
+(22/22 keywords not-ranked every day 12/25→01/01, backlinks flat 3/2 refdomains, domain_inlink_rank 6,
+AI Result Tracker still 403) against a period where two blog posts shipped (12-28 GBP, 12-31 QBR),
+closing the original 12-post content roadmap in full. Both GitHub Actions (SEO Report Email, IndexNow
+Ping) green on every run since the last pulse. Wrote `reports/outbox/2027-01-01-weekly-pulse.json`.
+Also resolved a false alarm, not a real issue: this container's local `origin/main` ref was stale on
+session start, making the last 2 commits (QBR post + archive) look unpushed/detached; `git fetch`
+confirmed both are on GitHub's `main` with clean CI runs — no data was ever at risk, nothing to redo.
+NEXT: 1) same open items as 12-31's NEXT (FAQPage schema gap across all 11 blog posts; retry the
+SE Ranking keyword-add cap a 3rd time for "google business profile mcp" / "pagespeed insights mcp" /
+"local seo reporting" / "quarterly business review template" / "qbr template"); 2) human decisions
+still open and unchanged (GSC sitemap submission, off-page Phase 1 listings 0/6, AI Result Tracker LLM
+engine config, www redirect 307, real CSP, live MCP OAuth test); 3) content backlog is now fully
+exhausted — next content lever needs a fresh keyword/content-gap read, not the existing roadmap.
+
 ## 2026-12-31 (Thu) — New content: "Quarterly Business Review Template for Agencies" blog post —
 closes content.md's §9 blog idea #11 ("QBR prep in 2026..."), the last genuinely unaddressed and
 unblocked item in the original 12-post roadmap (12-28's NEXT #3 confirmed items #2 and #9 both
